@@ -219,6 +219,7 @@
                             <li>It is <strong>not execution-quality proof</strong> or profitability proof.</li>
                             <li><strong>Preview only</strong> — runs in your browser; not the paid API path.</li>
                             <li><strong>No wallet execution</strong> — BeezShield does not sign or broadcast transactions here.</li>
+                            <li><strong>No transaction signing</strong> — this page never requests keys or wallet approval.</li>
                         </ul>
                     </div>
                 </section>
@@ -344,21 +345,13 @@
                 why.push("Large USDC amounts increase operational and compliance review burden.");
             }
 
-            let recommended = "Proceed only if your operator policy accepts this preview tier; integrate the paid precheck API for production.";
-            if (decision === "review") {
-                recommended = "Request a $50 Trust Receipt Pilot to capture checked/not-checked boundaries for one real workflow.";
-            }
-            if (decision === "block") {
-                recommended = "Do not auto-execute; escalate to human approval and run paid Sentinel precheck before retry.";
-            }
-
             return {
                 decision,
                 risk_score: riskScore,
                 why_it_matters: why,
                 checked,
                 not_checked: notChecked,
-                recommended_next_step: recommended,
+                recommended_next_step: "Request $50 Trust Receipt Pilot",
             };
         }
 

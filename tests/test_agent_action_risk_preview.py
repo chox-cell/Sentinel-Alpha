@@ -49,6 +49,7 @@ def test_check_html_claim_boundaries():
     assert "not execution-quality proof" in low
     assert "preview only" in low
     assert "no wallet execution" in low
+    assert "no transaction signing" in low
 
 
 def test_check_html_pilot_cta():
@@ -57,8 +58,16 @@ def test_check_html_pilot_cta():
     assert "pilot/trust-receipt.html" in html
 
 
-def test_homepage_links_to_check_html():
-    assert 'href="check.html"' in INDEX.read_text(encoding="utf-8")
+def test_homepage_primary_cta_links_to_check_html():
+    html = INDEX.read_text(encoding="utf-8")
+    assert 'href="check.html"' in html
+    assert "Run Free Action Preview" in html
+    assert 'href="check.html" class="btn btn-primary">Run Free Action Preview' in html
+
+
+def test_check_recommended_next_step_constant():
+    html = CHECK.read_text(encoding="utf-8")
+    assert 'recommended_next_step: "Request $50 Trust Receipt Pilot"' in html
 
 
 def test_docs_links_to_check_html():
