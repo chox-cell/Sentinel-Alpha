@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BeezShield | Run Free Action Preview</title>
+    <meta name="description" content="Test a mock agent action precheck. See Sentinel Alpha's allow/review/block decision and sample Trust Receipt instantly.">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="bg-abstract" aria-hidden="true">
+        <canvas id="swarmCanvas" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; opacity: 0.15;"></canvas>
+    </div>
+
+    <nav class="top-nav">
+        <div class="nav-container">
+            <a href="index.html" class="brand brand-link" aria-label="BeezShield home">
+                <img src="brand/beezshield-logo.svg?v=clean-logo-2" alt="BeezShield Logo" width="36" height="36" class="brand-logo-img">
+                <span class="brand-text">BeezShield</span>
+            </a>
+            <div class="nav-links">
+                <a href="docs.html">Docs</a>
+                <a href="pricing.html">Pricing</a>
+                <a href="trust.html">Trust</a>
+                <a href="about.html">About</a>
+                <a href="https://github.com/chox-cell/Sentinel-Alpha">GitHub</a>
+                <a href="https://www.npmjs.com/package/@beezshield/sentinel">npm SDK</a>
+            </div>
+        </div>
+    </nav>
+
+    <main style="padding-top: 10rem; padding-bottom: 6rem;">
+        <div class="container" style="max-width: 900px;">
+            <div class="section-header center">
+                <div class="badge mb-4">
+                    <span class="pulse-dot"></span>
+                    <span class="mono text-xs">Interactive Simulator</span>
+                </div>
+                <h1>Run Free Action Preview</h1>
+                <p class="subtitle text-muted">Submit a mock agent action below to run a simulated pre-execution check. Sentinel will evaluate rules and return a decision and mock Trust Receipt.</p>
+            </div>
+
+            <div class="grid mt-8" style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start;">
+                <!-- Left: Intake Input -->
+                <div class="card" style="border: 1px solid var(--border-light); background: rgba(5,5,5,0.6); padding: 2rem; border-radius: 4px;">
+                    <h3 class="mono text-xs text-amber mb-4" style="display: flex; align-items: center; gap: 0.25rem;"><i data-lucide="terminal" class="icon-xs" style="color:var(--accent);"></i> Action Config</h3>
+                    
+                    <form id="checkForm" onsubmit="runActionPreview(event)" style="display: flex; flex-direction: column; gap: 1.25rem;">
+                        <div>
+                            <label for="actionText" class="mono text-xs text-muted" style="display:block; margin-bottom: 0.25rem;">MOCK AGENT ACTION DESCRIPTION</label>
+                            <input type="text" id="actionText" required placeholder="e.g. Swap 10 USDC on Uniswap" style="width:100%; background:rgba(0,0,0,0.5); border:1px solid var(--border-light); border-radius:4px; padding:0.6rem; color:#fff; font-family:var(--font-mono); font-size:0.8rem;">
+                        </div>
+
+                        <div>
+                            <label for="actionChain" class="mono text-xs text-muted" style="display:block; margin-bottom: 0.25rem;">TARGET NETWORK</label>
+                            <select id="actionChain" style="width:100%; background:rgba(0,0,0,0.5); border:1px solid var(--border-light); border-radius:4px; padding:0.6rem; color:#fff; font-family:var(--font-mono); font-size:0.8rem;">
+                                <option value="base">Base Mainnet</option>
+                                <option value="base-sepolia">Base Sepolia</option>
+                                <option value="ethereum">Ethereum Mainnet</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="mono text-xs text-muted" style="display:block; margin-bottom: 0.25rem;">SIMULATED RISK SCENARIO</label>
+                            <div style="display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.25rem;">
+                                <label style="display: flex; align-items: center; gap: 0.5rem; color: #fff; font-size: 0.8rem; cursor: pointer;">
+                                    <input type="radio" name="scenario" value="low_risk" checked style="accent-color: var(--accent);"> Low Risk (allow)
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 0.5rem; color: #fff; font-size: 0.8rem; cursor: pointer;">
+                                    <input type="radio" name="scenario" value="med_risk" style="accent-color: var(--accent);"> Medium Risk (review)
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 0.5rem; color: #fff; font-size: 0.8rem; cursor: pointer;">
+                                    <input type="radio" name="scenario" value="high_risk" style="accent-color: var(--accent);"> High Risk (block)
+                                </label>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-block" style="font-family:var(--font-mono); margin-top: 0.5rem;">Check Action</button>
+                    </form>
+                </div>
+
+                <!-- Right: Evaluation & Receipt Preview -->
+                <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                    <!-- Decision Banner -->
+                    <div id="decisionCard" class="card" style="border: 1px solid var(--border-light); background: rgba(5,5,5,0.6); padding: 1.5rem; border-radius: 4px; display: flex; align-items: center; justify-content: space-between;">
+                        <div>
+                            <span class="mono text-xs text-muted block" style="font-size: 0.7rem; text-transform: uppercase;">SENTINEL DECISION</span>
+                            <span id="decisionLabel" class="mono text-lg text-green block" style="font-weight: 700; color:#10b981; margin-top: 0.25rem;">ALLOW</span>
+                        </div>
+                        <i id="decisionIcon" data-lucide="check-circle" class="text-green" style="width: 32px; height: 32px; color:#10b981;"></i>
+                    </div>
+
+                    <!-- Receipt Preview Card -->
+                    <div class="card" style="border: 1px solid var(--border-light); background: rgba(5,5,5,0.6); padding: 1.5rem; border-radius: 4px;">
+                        <h3 class="mono text-xs text-muted mb-2">SIMULATED TRUST RECEIPT</h3>
+                        <pre style="margin: 0; background: rgba(0,0,0,0.4); border: 1px solid var(--border-light); padding: 1rem; border-radius: 4px; overflow-x: auto;"><code id="receiptCode" class="mono text-xs text-amber" style="white-space: pre-wrap; word-break: break-all;"></code></pre>
+                    </div>
+
+                    <!-- Checkout Warning / Disclosure -->
+                    <div style="background: rgba(255, 176, 0, 0.03); border: 1px solid rgba(255, 176, 0, 0.15); border-radius: 4px; padding: 1rem;">
+                        <p class="text-xs text-muted" style="line-height: 1.5; margin: 0;">
+                            <strong>Note:</strong> This is an interactive mockup tool for validation only. Live sentinel SDK queries require USDC payment lanes on Base via x402. Decisions and receipts are decision support tools only, and do not constitute security guarantees or execution quality warranties.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-content">
+            <div class="footer-brand">
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <img src="brand/beezshield-logo.svg?v=clean-logo-2" alt="BeezShield Logo" width="28" height="28" class="brand-logo-img">
+                    <span class="brand-text">BeezShield</span>
+                </div>
+                <p class="text-muted text-sm mt-2">Machine Trust Infrastructure</p>
+                <p class="footer-claim-note text-xs text-muted mt-4">BeezShield provides pre-execution risk decision support and Trust Receipt tooling for autonomous agent workflows. Directory and validator signals are discoverability evidence only, not security guarantees, endorsements, or official partnerships.</p>
+            </div>
+            <div class="footer-links text-sm">
+                <a href="docs.html">Docs</a>
+                <a href="registry/x402scan.html">x402scan registry</a>
+                <a href="pricing.html">Pricing</a>
+                <a href="trust.html">Trust</a>
+                <a href="about.html">About</a>
+                <a href="https://github.com/chox-cell/Sentinel-Alpha">GitHub</a>
+                <a href="https://www.npmjs.com/package/@beezshield/sentinel">npm SDK</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (window.lucide) {
+                lucide.createIcons();
+            }
+            updateMockReceipt();
+        });
+
+        function runActionPreview(event) {
+            event.preventDefault();
+            updateMockReceipt();
+        }
+
+        function updateMockReceipt() {
+            const action = document.getElementById('actionText').value || "Swap 10 USDC on Uniswap";
+            const chain = document.getElementById('actionChain').value;
+            const scenario = document.querySelector('input[name="scenario"]:checked').value;
+
+            let decision = "ALLOW";
+            let decisionColor = "#10b981"; // Green
+            let decisionIcon = "check-circle";
+            let rulesChecked = ["erc20_allowlist", "reentrancy_heuristics", "known_malicious_signature"];
+            let boundary = "No execution quality guarantee, not an endorsement of Uniswap.";
+            
+            if (scenario === "med_risk") {
+                decision = "REVIEW";
+                decisionColor = "#fbbf24"; // Amber
+                decisionIcon = "alert-circle";
+                rulesChecked = ["large_value_transfer", "unverified_contract_recipient"];
+                boundary = "Decision support only. Target contract is unverified on-chain.";
+            } else if (scenario === "high_risk") {
+                decision = "BLOCK";
+                decisionColor = "#ef4444"; // Red
+                decisionIcon = "x-circle";
+                rulesChecked = ["malicious_address_match", "honeypot_heuristics"];
+                boundary = "Decision support only. Blocked due to malicious reputation match.";
+            }
+
+            // Update DOM banner
+            const labelEl = document.getElementById('decisionLabel');
+            labelEl.textContent = decision;
+            labelEl.style.color = decisionColor;
+
+            const iconEl = document.getElementById('decisionIcon');
+            iconEl.style.color = decisionColor;
+            iconEl.setAttribute('data-lucide', decisionIcon);
+            
+            if (window.lucide) {
+                lucide.createIcons();
+            }
+
+            const receipt = {
+                "schema": "trust-receipt-preview-v0",
+                "simulated_action": action,
+                "chain": chain,
+                "sentinel_decision": decision,
+                "rules_evaluated": rulesChecked,
+                "proven_boundary": {
+                    "checked": "Sentinel Alpha checks target bytecode reputation, risk metadata, and signature reputation.",
+                    "not_checked": "Does not prove smart contract code correctness, nor does it guarantee execution outcome."
+                },
+                "disclaimer": boundary,
+                "timestamp": new Date().toISOString()
+            };
+
+            document.getElementById('receiptCode').textContent = JSON.stringify(receipt, null, 2);
+        }
+    </script>
+</body>
+</html>
