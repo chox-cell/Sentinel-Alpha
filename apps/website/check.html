@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BeezShield | Agent Action Risk Preview</title>
-    <meta name="description" content="Free client-side preview: check one agent action before it spends or executes. See allow, review, or block with checked and not-checked boundaries.">
+    <meta name="description" content="Free client-side preview for autonomous agent actions: payments, API calls, tool calls, data purchases, contract calls, asset transfers, and workflows. See allow, review, or block before spend or execution.">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -135,8 +135,9 @@
                     <span class="pulse-dot"></span>
                     <span class="mono text-xs">Instant value — preview only</span>
                 </div>
-                <h1>Check one agent action before it spends or executes</h1>
-                <p class="subtitle text-muted">Run a free client-side risk preview. No wallet connection, no onchain execution — see decision support before you pay for a Trust Receipt pilot.</p>
+                <h1>Check one agent action before it spends, calls a tool, or touches an asset</h1>
+                <p class="subtitle text-muted">Preview whether an autonomous action should be allowed, reviewed, or blocked before it triggers payment, API access, contract interaction, data purchase, or workflow execution.</p>
+                <p class="text-sm text-muted" style="max-width: 42rem; margin: 1rem auto 0; line-height: 1.6;">Works as a preview pattern for agentic commerce, API agents, workflow agents, and onchain agents.</p>
             </div>
 
             <div class="preview-layout">
@@ -148,18 +149,20 @@
                         <div class="form-group">
                             <label for="action_type">action_type</label>
                             <select id="action_type" name="action_type">
-                                <option value="tool_call">tool_call</option>
                                 <option value="payment">payment</option>
                                 <option value="contract_call">contract_call</option>
-                                <option value="model_call">model_call</option>
+                                <option value="api_call">api_call</option>
+                                <option value="tool_call">tool_call</option>
                                 <option value="data_purchase">data_purchase</option>
+                                <option value="workflow_execution">workflow_execution</option>
+                                <option value="asset_transfer">asset_transfer</option>
                             </select>
                         </div>
                         <div class="form-group">
                             <label for="target">target</label>
                             <input type="text" id="target" name="target" required
-                                placeholder="URL, tool id, 0x contract, or purchase ref"
-                                value="https://api.example.com/tools/search">
+                                placeholder="API URL, tool id, workflow id, contract ref, or asset target"
+                                value="https://api.example.com/v1/agents/run">
                         </div>
                         <div class="form-group">
                             <label for="chain">chain</label>
@@ -169,8 +172,8 @@
                             </select>
                         </div>
                         <div class="form-group">
-                            <label for="amount_usdc">amount_usdc (optional)</label>
-                            <input type="number" id="amount_usdc" name="amount_usdc" min="0" step="0.01" placeholder="e.g. 25">
+                            <label for="amount_usdc">VALUE / AMOUNT (OPTIONAL)</label>
+                            <input type="text" id="amount_usdc" name="amount_usdc" placeholder="e.g. 25 USDC, $50, 100 API credits">
                         </div>
                         <div class="form-group">
                             <label for="context">context (optional JSON)</label>
@@ -260,11 +263,13 @@
         const VALID_DECISIONS = ["allow", "review", "block"];
         const ETH_RE = /^0x[0-9a-fA-F]{40}$/;
         const BASE_SCORE = {
-            tool_call: 28,
             payment: 35,
             contract_call: 45,
+            api_call: 30,
+            tool_call: 28,
             data_purchase: 32,
-            model_call: 25,
+            workflow_execution: 38,
+            asset_transfer: 40,
         };
 
         function scoreToDecision(score) {
@@ -278,6 +283,17 @@
                 throw new Error("invalid preview decision: " + decision);
             }
             return decision;
+        }
+
+        function parseAmountValue(raw) {
+            if (raw === null || raw === undefined) return null;
+            const t = String(raw).trim();
+            if (!t) return null;
+            const normalized = t.replace(/[$,]/g, "").toLowerCase();
+            const match = normalized.match(/([\d.]+)/);
+            if (!match) return null;
+            const n = parseFloat(match[1]);
+            return Number.isNaN(n) ? null : n;
         }
 
         function parseContext(raw) {
@@ -298,8 +314,9 @@
             const notChecked = [
                 "execution_quality",
                 "post_execution_profitability",
-                "official_agentkit_integration",
+                "vendor_internal_behavior",
                 "live_contract_risk_engine",
+                "legal_or_regulatory_approval",
             ];
 
             let riskScore = BASE_SCORE[action_type] ?? 30;
@@ -314,26 +331,29 @@
                     riskScore += 12;
                     reasonCodes.push("target_too_short");
                 }
-                if (action_type === "payment") reasonCodes.push("payment_action_class");
-                if (action_type === "data_purchase" || action_type === "model_call") {
+                if (action_type === "payment" || action_type === "asset_transfer") {
+                    reasonCodes.push("funds_or_asset_movement");
+                }
+                if (["api_call", "data_purchase", "workflow_execution"].includes(action_type)) {
                     reasonCodes.push("external_spend_surface");
                 }
             }
 
-            if (amount_usdc !== null && !Number.isNaN(amount_usdc)) {
-                checked.push("amount_usdc_present");
-                if (amount_usdc > 50) {
+            const amountValue = parseAmountValue(amount_usdc);
+            if (amountValue !== null) {
+                checked.push("value_amount_present");
+                if (amountValue > 50) {
                     riskScore = Math.min(100, riskScore + 15);
-                    reasonCodes.push("high_amount_usdc");
-                } else if (amount_usdc > 10) {
+                    reasonCodes.push("high_value_amount");
+                } else if (amountValue > 10) {
                     riskScore = Math.min(100, riskScore + 5);
-                    reasonCodes.push("moderate_amount_usdc");
+                    reasonCodes.push("moderate_value_amount");
                 }
             }
 
             riskScore = Math.max(0, Math.min(100, Math.round(riskScore)));
             let decision = assertValidDecision(scoreToDecision(riskScore));
-            if (amount_usdc > 50 && decision === "allow") {
+            if (amountValue !== null && amountValue > 50 && decision === "allow") {
                 decision = assertValidDecision("review");
             }
 
@@ -341,18 +361,21 @@
             if (decision === "block") {
                 why.push("High preview score suggests pausing autonomous execution until a human reviews policy.");
             } else if (decision === "review") {
-                why.push("Moderate risk signals — document what was checked before spend or contract call.");
+                why.push("Moderate risk signals — document what was checked before payment, API access, or asset movement.");
             } else {
                 why.push("Lower preview score — still not a guarantee; confirm targets and limits in production.");
             }
-            if (reasonCodes.includes("payment_action_class")) {
-                why.push("Payment actions move funds — buyers often want a Trust Receipt before treasury spend.");
+            if (reasonCodes.includes("funds_or_asset_movement")) {
+                why.push("Payment and asset-transfer actions move value — buyers often want a Trust Receipt before treasury spend.");
             }
             if (reasonCodes.includes("contract_surface_preview")) {
-                why.push("Contract targets need bytecode and reputation checks on the paid API path.");
+                why.push("Contract and onchain targets need deeper checks on the paid API path.");
             }
-            if (reasonCodes.includes("high_amount_usdc")) {
-                why.push("Large USDC amounts increase operational and compliance review burden.");
+            if (reasonCodes.includes("external_spend_surface")) {
+                why.push("API, data, and workflow actions can trigger spend or sensitive access — set operator guardrails.");
+            }
+            if (reasonCodes.includes("high_value_amount")) {
+                why.push("Large stated amounts increase operational and compliance review burden.");
             }
 
             return {
@@ -390,7 +413,7 @@
         function runPreview(event) {
             if (event) event.preventDefault();
             const amountRaw = document.getElementById("amount_usdc").value;
-            const amount = amountRaw === "" ? null : parseFloat(amountRaw);
+            const amount = amountRaw === "" ? null : amountRaw;
             parseContext(document.getElementById("context").value);
 
             const result = evaluatePreview({

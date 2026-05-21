@@ -13,17 +13,55 @@ def test_check_html_exists():
     assert CHECK.is_file()
 
 
-def test_check_html_headline():
+def test_check_html_headline_generalized():
     html = CHECK.read_text(encoding="utf-8")
-    assert "Check one agent action before it spends or executes" in html
+    assert "spends, calls a tool, or touches an asset" in html
+    assert "Preview whether an autonomous action should be allowed" in html
 
 
 def test_check_html_form_fields():
     html = CHECK.read_text(encoding="utf-8").lower()
     for field in ("action_type", "target", "chain", "amount_usdc", "context"):
         assert f'id="{field}"' in html or f"name=\"{field}\"" in html
-    for action in ("tool_call", "payment", "contract_call", "model_call", "data_purchase"):
+    for action in (
+        "payment",
+        "contract_call",
+        "api_call",
+        "tool_call",
+        "data_purchase",
+        "workflow_execution",
+        "asset_transfer",
+    ):
         assert action in html
+    assert "value / amount (optional)" in html
+    assert "25 usdc, $50, 100 api credits" in html
+
+
+def test_check_html_agentic_commerce_body_copy():
+    html = CHECK.read_text(encoding="utf-8")
+    assert "agentic commerce" in html.lower()
+    assert "API agents" in html or "api agents" in html.lower()
+    assert "workflow agents" in html.lower()
+
+
+def test_check_html_not_crypto_only_positioning():
+    low = CHECK.read_text(encoding="utf-8").lower()
+    forbidden = (
+        "crypto-only",
+        "crypto only",
+        "only for onchain",
+        "onchain agents only",
+        "blockchain-only",
+        "web3-only",
+    )
+    for phrase in forbidden:
+        assert phrase not in low, f"crypto-only positioning phrase found: {phrase!r}"
+    assert "official_agentkit_integration" not in low
+    for boundary in (
+        "vendor_internal_behavior",
+        "legal_or_regulatory_approval",
+    ):
+        assert boundary in low
 
 
 def test_check_html_decision_values():
@@ -110,11 +148,13 @@ def _mirror_evaluate_preview(
 ) -> str:
     """Mirror check.html evaluatePreview decision path (client-side heuristic)."""
     base_score = {
-        "tool_call": 28,
         "payment": 35,
         "contract_call": 45,
+        "api_call": 30,
+        "tool_call": 28,
         "data_purchase": 32,
-        "model_call": 25,
+        "workflow_execution": 38,
+        "asset_transfer": 40,
     }
     eth_re = re.compile(r"^0x[0-9a-fA-F]{40}$")
     target_clean = (target or "").strip()
@@ -156,7 +196,7 @@ def test_high_amount_preview_produces_review():
 
 def test_high_amount_can_bump_allow_to_review():
     decision = _mirror_evaluate_preview(
-        action_type="model_call",
+        action_type="api_call",
         target="https://api.example.com/v1/completions",
         amount_usdc=60.0,
     )
