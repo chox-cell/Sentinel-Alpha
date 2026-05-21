@@ -257,6 +257,7 @@
 
     <script src="main.js"></script>
     <script>
+        const VALID_DECISIONS = ["allow", "review", "block"];
         const ETH_RE = /^0x[0-9a-fA-F]{40}$/;
         const BASE_SCORE = {
             tool_call: 28,
@@ -270,6 +271,13 @@
             if (score >= 75) return "block";
             if (score >= 40) return "review";
             return "allow";
+        }
+
+        function assertValidDecision(decision) {
+            if (!VALID_DECISIONS.includes(decision)) {
+                throw new Error("invalid preview decision: " + decision);
+            }
+            return decision;
         }
 
         function parseContext(raw) {
@@ -324,8 +332,10 @@
             }
 
             riskScore = Math.max(0, Math.min(100, Math.round(riskScore)));
-            let decision = scoreToDecision(riskScore);
-            if (amount_usdc > 50 && decision === "allow") decision = "review";
+            let decision = assertValidDecision(scoreToDecision(riskScore));
+            if (amount_usdc > 50 && decision === "allow") {
+                decision = assertValidDecision("review");
+            }
 
             const why = [];
             if (decision === "block") {
@@ -362,6 +372,7 @@
         }
 
         function renderResult(result) {
+            assertValidDecision(result.decision);
             const decEl = document.getElementById("out_decision");
             decEl.textContent = result.decision;
             decEl.className = "decision-pill decision-" + result.decision;

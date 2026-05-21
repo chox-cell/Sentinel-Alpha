@@ -1,8 +1,10 @@
 """Agent Action Risk Preview page — check.html instant value layer."""
 
+import re
 from pathlib import Path
 
 CHECK = Path("apps/website/check.html")
+VALID_DECISIONS = frozenset({"allow", "review", "block"})
 INDEX = Path("apps/website/index.html")
 DOCS = Path("apps/website/docs.html")
 
@@ -73,3 +75,89 @@ def test_check_recommended_next_step_constant():
 def test_docs_links_to_check_html():
     docs = DOCS.read_text(encoding="utf-8")
     assert 'href="check.html"' in docs
+
+
+def test_check_html_no_revie_typo():
+    html = CHECK.read_text(encoding="utf-8")
+    assert 'decision = "revie"' not in html
+    assert 'return "revie"' not in html
+    assert '=== "revie"' not in html
+    assert 'assertValidDecision("revie")' not in html
+    assert not re.search(r'"revie"(?!w)', html)
+
+
+def test_check_html_valid_decisions_constant():
+    html = CHECK.read_text(encoding="utf-8")
+    assert 'VALID_DECISIONS = ["allow", "review", "block"]' in html
+
+
+def test_check_preview_logic_decision_literals_are_valid_only():
+    html = CHECK.read_text(encoding="utf-8")
+    script_match = re.search(r"<script>\s*const VALID_DECISIONS.*?</script>", html, re.DOTALL)
+    assert script_match is not None
+    script = script_match.group(0)
+    literals = re.findall(r'(?:return|decision\s*=\s*assertValidDecision\()\s*"([a-z]+)"', script)
+    literals += re.findall(r'decision === "([a-z]+)"', script)
+    for lit in literals:
+        assert lit in VALID_DECISIONS, f"unexpected decision literal in preview script: {lit!r}"
+
+
+def _mirror_evaluate_preview(
+    *,
+    action_type: str,
+    target: str,
+    amount_usdc: float | None,
+) -> str:
+    """Mirror check.html evaluatePreview decision path (client-side heuristic)."""
+    base_score = {
+        "tool_call": 28,
+        "payment": 35,
+        "contract_call": 45,
+        "data_purchase": 32,
+        "model_call": 25,
+    }
+    eth_re = re.compile(r"^0x[0-9a-fA-F]{40}$")
+    target_clean = (target or "").strip()
+    risk_score = base_score.get(action_type, 30)
+
+    if action_type == "contract_call" and eth_re.match(target_clean):
+        risk_score = 52
+    else:
+        if len(target_clean) < 8:
+            risk_score += 12
+
+    if amount_usdc is not None:
+        if amount_usdc > 50:
+            risk_score = min(100, risk_score + 15)
+        elif amount_usdc > 10:
+            risk_score = min(100, risk_score + 5)
+
+    risk_score = max(0, min(100, int(round(risk_score))))
+    if risk_score >= 75:
+        decision = "block"
+    elif risk_score >= 40:
+        decision = "review"
+    else:
+        decision = "allow"
+    if amount_usdc is not None and amount_usdc > 50 and decision == "allow":
+        decision = "review"
+    assert decision in VALID_DECISIONS
+    return decision
+
+
+def test_high_amount_preview_produces_review():
+    decision = _mirror_evaluate_preview(
+        action_type="tool_call",
+        target="https://api.example.com/tools/pay",
+        amount_usdc=75.0,
+    )
+    assert decision == "review"
+
+
+def test_high_amount_can_bump_allow_to_review():
+    decision = _mirror_evaluate_preview(
+        action_type="model_call",
+        target="https://api.example.com/v1/completions",
+        amount_usdc=60.0,
+    )
+    assert decision == "review"
