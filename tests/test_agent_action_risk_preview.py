@@ -201,3 +201,34 @@ def test_high_amount_can_bump_allow_to_review():
         amount_usdc=60.0,
     )
     assert decision == "review"
+
+
+def test_check_html_email_field():
+    html = CHECK.read_text(encoding="utf-8")
+    assert 'id="lead_email"' in html
+    assert 'type="email"' in html
+
+
+def test_check_html_presets():
+    html = CHECK.read_text(encoding="utf-8")
+    assert "loadPreset" in html
+    assert "api_credits" in html
+    assert "vendor_tool" in html
+    assert "smart_contract" in html
+
+
+def test_check_html_json_and_checkout_packet():
+    html = CHECK.read_text(encoding="utf-8")
+    assert 'id="previewJsonCode"' in html
+    assert 'id="checkoutPacketCode"' in html
+    assert "Copy Preview JSON" in html
+    assert "Copy Checkout Packet" in html
+    assert "checkout_version" in html
+    assert "selected_tier" in html
+    assert "payment_rail" in html
+    assert "manual_verification_required" in html
+    assert "lead_email_optional" in html
+    assert "preview_ref" in html
+    assert "action_summary" in html
+    assert "claim_boundaries" in html
+
