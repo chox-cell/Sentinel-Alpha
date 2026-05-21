@@ -16,9 +16,9 @@ def test_beezshield_prime_website():
     assert sorted(b.get("data-target") for b in builder_copy) == ["tab-curl", "tab-py", "tab-ts"]
 
     # Required copy
-    assert "Check one agent action before it spends or executes" in text_content
+    assert "Check one agent action before it spends, calls a tool, or touches an asset" in text_content
     assert "Pre-execution decision engine for agents" in text_content
-    assert "what was checked, what happened by hash/ref, and what was not guaranteed" in text_content
+    assert "Agents now shop, call APIs, buy data, create checkouts, trigger payments, and execute workflows" in text_content
     assert "api.beezshield.com" in html_content
     assert "8004scan.io/agents/base/45967" in html_content
     assert "x402" in text_content
