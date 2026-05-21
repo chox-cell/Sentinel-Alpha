@@ -3,10 +3,107 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BeezShield | Run Free Action Preview</title>
-    <meta name="description" content="Test a mock agent action precheck. See Sentinel Alpha's allow/review/block decision and sample Trust Receipt instantly.">
+    <title>BeezShield | Agent Action Risk Preview</title>
+    <meta name="description" content="Free client-side preview: check one agent action before it spends or executes. See allow, review, or block with checked and not-checked boundaries.">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
     <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        .preview-layout {
+            display: grid;
+            grid-template-columns: 1fr 1.1fr;
+            gap: 2rem;
+            margin-top: 2rem;
+            align-items: start;
+        }
+        @media (max-width: 900px) {
+            .preview-layout { grid-template-columns: 1fr; }
+        }
+        .preview-panel {
+            border: 1px solid var(--border-light);
+            background: rgba(5, 5, 5, 0.6);
+            padding: 2rem;
+            border-radius: 8px;
+        }
+        .form-group { margin-bottom: 1.25rem; }
+        .form-group label {
+            display: block;
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--electric-blue, #60a5fa);
+            margin-bottom: 0.4rem;
+            font-family: var(--font-mono);
+        }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            background: #000;
+            border: 1px solid var(--border-light);
+            padding: 0.75rem;
+            color: #fff;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            border-radius: 4px;
+            outline: none;
+        }
+        .form-group textarea { min-height: 4.5rem; resize: vertical; }
+        .decision-pill {
+            display: inline-block;
+            font-family: var(--font-mono);
+            font-weight: 700;
+            font-size: 1.25rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .decision-allow { color: #10b981; }
+        .decision-review { color: #fbbf24; }
+        .decision-block { color: #ef4444; }
+        .metric-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 0.75rem;
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+        }
+        .list-chip {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-light);
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            margin: 0.15rem 0.25rem 0.15rem 0;
+            font-family: var(--font-mono);
+        }
+        .boundary-box {
+            background: rgba(255, 176, 0, 0.04);
+            border: 1px solid rgba(255, 176, 0, 0.2);
+            border-radius: 6px;
+            padding: 1rem;
+            margin-top: 1.5rem;
+        }
+        .boundary-box ul {
+            margin: 0.5rem 0 0;
+            padding-left: 1.1rem;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+        .cta-strip {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+            text-align: center;
+            background: rgba(255, 176, 0, 0.03);
+        }
+    </style>
 </head>
 <body>
     <div class="bg-abstract" aria-hidden="true">
@@ -21,6 +118,7 @@
             </a>
             <div class="nav-links">
                 <a href="docs.html">Docs</a>
+                <a href="check.html" class="active">Action preview</a>
                 <a href="pricing.html">Pricing</a>
                 <a href="trust.html">Trust</a>
                 <a href="about.html">About</a>
@@ -31,79 +129,104 @@
     </nav>
 
     <main style="padding-top: 10rem; padding-bottom: 6rem;">
-        <div class="container" style="max-width: 900px;">
+        <div class="container" style="max-width: 1100px;">
             <div class="section-header center">
                 <div class="badge mb-4">
                     <span class="pulse-dot"></span>
-                    <span class="mono text-xs">Interactive Simulator</span>
+                    <span class="mono text-xs">Instant value — preview only</span>
                 </div>
-                <h1>Run Free Action Preview</h1>
-                <p class="subtitle text-muted">Submit a mock agent action below to run a simulated pre-execution check. Sentinel will evaluate rules and return a decision and mock Trust Receipt.</p>
+                <h1>Check one agent action before it spends or executes</h1>
+                <p class="subtitle text-muted">Run a free client-side risk preview. No wallet connection, no onchain execution — see decision support before you pay for a Trust Receipt pilot.</p>
             </div>
 
-            <div class="grid mt-8" style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start;">
-                <!-- Left: Intake Input -->
-                <div class="card" style="border: 1px solid var(--border-light); background: rgba(5,5,5,0.6); padding: 2rem; border-radius: 4px;">
-                    <h3 class="mono text-xs text-amber mb-4" style="display: flex; align-items: center; gap: 0.25rem;"><i data-lucide="terminal" class="icon-xs" style="color:var(--accent);"></i> Action Config</h3>
-                    
-                    <form id="checkForm" onsubmit="runActionPreview(event)" style="display: flex; flex-direction: column; gap: 1.25rem;">
-                        <div>
-                            <label for="actionText" class="mono text-xs text-muted" style="display:block; margin-bottom: 0.25rem;">MOCK AGENT ACTION DESCRIPTION</label>
-                            <input type="text" id="actionText" required placeholder="e.g. Swap 10 USDC on Uniswap" style="width:100%; background:rgba(0,0,0,0.5); border:1px solid var(--border-light); border-radius:4px; padding:0.6rem; color:#fff; font-family:var(--font-mono); font-size:0.8rem;">
-                        </div>
-
-                        <div>
-                            <label for="actionChain" class="mono text-xs text-muted" style="display:block; margin-bottom: 0.25rem;">TARGET NETWORK</label>
-                            <select id="actionChain" style="width:100%; background:rgba(0,0,0,0.5); border:1px solid var(--border-light); border-radius:4px; padding:0.6rem; color:#fff; font-family:var(--font-mono); font-size:0.8rem;">
-                                <option value="base">Base Mainnet</option>
-                                <option value="base-sepolia">Base Sepolia</option>
-                                <option value="ethereum">Ethereum Mainnet</option>
+            <div class="preview-layout">
+                <aside class="preview-panel">
+                    <h2 class="mono text-xs text-amber mb-4" style="display:flex;align-items:center;gap:0.35rem;">
+                        <i data-lucide="sliders-horizontal" class="icon-xs" style="color:var(--accent);"></i> Action inputs
+                    </h2>
+                    <form id="previewForm">
+                        <div class="form-group">
+                            <label for="action_type">action_type</label>
+                            <select id="action_type" name="action_type">
+                                <option value="tool_call">tool_call</option>
+                                <option value="payment">payment</option>
+                                <option value="contract_call">contract_call</option>
+                                <option value="model_call">model_call</option>
+                                <option value="data_purchase">data_purchase</option>
                             </select>
                         </div>
-
-                        <div>
-                            <label class="mono text-xs text-muted" style="display:block; margin-bottom: 0.25rem;">SIMULATED RISK SCENARIO</label>
-                            <div style="display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.25rem;">
-                                <label style="display: flex; align-items: center; gap: 0.5rem; color: #fff; font-size: 0.8rem; cursor: pointer;">
-                                    <input type="radio" name="scenario" value="low_risk" checked style="accent-color: var(--accent);"> Low Risk (allow)
-                                </label>
-                                <label style="display: flex; align-items: center; gap: 0.5rem; color: #fff; font-size: 0.8rem; cursor: pointer;">
-                                    <input type="radio" name="scenario" value="med_risk" style="accent-color: var(--accent);"> Medium Risk (review)
-                                </label>
-                                <label style="display: flex; align-items: center; gap: 0.5rem; color: #fff; font-size: 0.8rem; cursor: pointer;">
-                                    <input type="radio" name="scenario" value="high_risk" style="accent-color: var(--accent);"> High Risk (block)
-                                </label>
-                            </div>
+                        <div class="form-group">
+                            <label for="target">target</label>
+                            <input type="text" id="target" name="target" required
+                                placeholder="URL, tool id, 0x contract, or purchase ref"
+                                value="https://api.example.com/tools/search">
                         </div>
-
-                        <button type="submit" class="btn btn-primary btn-block" style="font-family:var(--font-mono); margin-top: 0.5rem;">Check Action</button>
+                        <div class="form-group">
+                            <label for="chain">chain</label>
+                            <select id="chain" name="chain">
+                                <option value="base" selected>base</option>
+                                <option value="ethereum">ethereum</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="amount_usdc">amount_usdc (optional)</label>
+                            <input type="number" id="amount_usdc" name="amount_usdc" min="0" step="0.01" placeholder="e.g. 25">
+                        </div>
+                        <div class="form-group">
+                            <label for="context">context (optional JSON)</label>
+                            <textarea id="context" name="context" placeholder='{"agent_role":"treasury"}'></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width:100%;font-family:var(--font-mono);">Run risk preview</button>
                     </form>
-                </div>
+                </aside>
 
-                <!-- Right: Evaluation & Receipt Preview -->
-                <div style="display: flex; flex-direction: column; gap: 1.5rem;">
-                    <!-- Decision Banner -->
-                    <div id="decisionCard" class="card" style="border: 1px solid var(--border-light); background: rgba(5,5,5,0.6); padding: 1.5rem; border-radius: 4px; display: flex; align-items: center; justify-content: space-between;">
-                        <div>
-                            <span class="mono text-xs text-muted block" style="font-size: 0.7rem; text-transform: uppercase;">SENTINEL DECISION</span>
-                            <span id="decisionLabel" class="mono text-lg text-green block" style="font-weight: 700; color:#10b981; margin-top: 0.25rem;">ALLOW</span>
-                        </div>
-                        <i id="decisionIcon" data-lucide="check-circle" class="text-green" style="width: 32px; height: 32px; color:#10b981;"></i>
+                <section class="preview-panel" aria-live="polite">
+                    <h2 class="mono text-xs text-muted mb-4">Preview output</h2>
+
+                    <div class="metric-row">
+                        <span class="text-muted">decision</span>
+                        <span id="out_decision" class="decision-pill decision-allow">allow</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="text-muted">risk_score</span>
+                        <span id="out_risk_score" class="mono">28</span>
                     </div>
 
-                    <!-- Receipt Preview Card -->
-                    <div class="card" style="border: 1px solid var(--border-light); background: rgba(5,5,5,0.6); padding: 1.5rem; border-radius: 4px;">
-                        <h3 class="mono text-xs text-muted mb-2">SIMULATED TRUST RECEIPT</h3>
-                        <pre style="margin: 0; background: rgba(0,0,0,0.4); border: 1px solid var(--border-light); padding: 1rem; border-radius: 4px; overflow-x: auto;"><code id="receiptCode" class="mono text-xs text-amber" style="white-space: pre-wrap; word-break: break-all;"></code></pre>
+                    <div class="mt-4">
+                        <span class="mono text-xs text-muted block mb-2">why_it_matters</span>
+                        <ul id="out_why" class="text-sm text-muted" style="margin:0;padding-left:1.1rem;line-height:1.6;"></ul>
                     </div>
 
-                    <!-- Checkout Warning / Disclosure -->
-                    <div style="background: rgba(255, 176, 0, 0.03); border: 1px solid rgba(255, 176, 0, 0.15); border-radius: 4px; padding: 1rem;">
-                        <p class="text-xs text-muted" style="line-height: 1.5; margin: 0;">
-                            <strong>Note:</strong> This is an interactive mockup tool for validation only. Live sentinel SDK queries require USDC payment lanes on Base via x402. Decisions and receipts are decision support tools only, and do not constitute security guarantees or execution quality warranties.
-                        </p>
+                    <div class="mt-4">
+                        <span class="mono text-xs text-muted block mb-2">checked</span>
+                        <div id="out_checked"></div>
                     </div>
-                </div>
+
+                    <div class="mt-4">
+                        <span class="mono text-xs text-muted block mb-2">not_checked</span>
+                        <div id="out_not_checked"></div>
+                    </div>
+
+                    <div class="mt-4">
+                        <span class="mono text-xs text-muted block mb-2">recommended_next_step</span>
+                        <p id="out_next_step" class="text-sm" style="margin:0;line-height:1.5;"></p>
+                    </div>
+
+                    <div class="boundary-box">
+                        <p class="mono text-xs text-amber mb-1" style="margin:0;">Claim boundaries</p>
+                        <ul>
+                            <li>This preview is <strong>not a security guarantee</strong>.</li>
+                            <li>It is <strong>not execution-quality proof</strong> or profitability proof.</li>
+                            <li><strong>Preview only</strong> — runs in your browser; not the paid API path.</li>
+                            <li><strong>No wallet execution</strong> — BeezShield does not sign or broadcast transactions here.</li>
+                        </ul>
+                    </div>
+                </section>
+            </div>
+
+            <div class="cta-strip">
+                <p class="text-sm text-muted mb-4" style="margin-top:0;">Need an audit-ready Trust Receipt for a real agent workflow?</p>
+                <a href="pilot/trust-receipt.html" class="btn btn-primary">Request $50 Trust Receipt Pilot</a>
             </div>
         </div>
     </main>
@@ -120,6 +243,7 @@
             </div>
             <div class="footer-links text-sm">
                 <a href="docs.html">Docs</a>
+                <a href="check.html">Action preview</a>
                 <a href="registry/x402scan.html">x402scan registry</a>
                 <a href="pricing.html">Pricing</a>
                 <a href="trust.html">Trust</a>
@@ -130,73 +254,155 @@
         </div>
     </footer>
 
+    <script src="main.js"></script>
     <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            if (window.lucide) {
-                lucide.createIcons();
-            }
-            updateMockReceipt();
-        });
+        const ETH_RE = /^0x[0-9a-fA-F]{40}$/;
+        const BASE_SCORE = {
+            tool_call: 28,
+            payment: 35,
+            contract_call: 45,
+            data_purchase: 32,
+            model_call: 25,
+        };
 
-        function runActionPreview(event) {
-            event.preventDefault();
-            updateMockReceipt();
+        function scoreToDecision(score) {
+            if (score >= 75) return "block";
+            if (score >= 40) return "review";
+            return "allow";
         }
 
-        function updateMockReceipt() {
-            const action = document.getElementById('actionText').value || "Swap 10 USDC on Uniswap";
-            const chain = document.getElementById('actionChain').value;
-            const scenario = document.querySelector('input[name="scenario"]:checked').value;
+        function parseContext(raw) {
+            const t = (raw || "").trim();
+            if (!t) return {};
+            try {
+                const v = JSON.parse(t);
+                return typeof v === "object" && v !== null ? v : {};
+            } catch (_) {
+                return { note: t };
+            }
+        }
 
-            let decision = "ALLOW";
-            let decisionColor = "#10b981"; // Green
-            let decisionIcon = "check-circle";
-            let rulesChecked = ["erc20_allowlist", "reentrancy_heuristics", "known_malicious_signature"];
-            let boundary = "No execution quality guarantee, not an endorsement of Uniswap.";
-            
-            if (scenario === "med_risk") {
-                decision = "REVIEW";
-                decisionColor = "#fbbf24"; // Amber
-                decisionIcon = "alert-circle";
-                rulesChecked = ["large_value_transfer", "unverified_contract_recipient"];
-                boundary = "Decision support only. Target contract is unverified on-chain.";
-            } else if (scenario === "high_risk") {
-                decision = "BLOCK";
-                decisionColor = "#ef4444"; // Red
-                decisionIcon = "x-circle";
-                rulesChecked = ["malicious_address_match", "honeypot_heuristics"];
-                boundary = "Decision support only. Blocked due to malicious reputation match.";
+        function evaluatePreview({ action_type, target, chain, amount_usdc }) {
+            const targetClean = (target || "").trim();
+            const reasonCodes = [];
+            let checked = ["action_type", "chain", "target_present"];
+            const notChecked = [
+                "execution_quality",
+                "post_execution_profitability",
+                "official_agentkit_integration",
+                "live_contract_risk_engine",
+            ];
+
+            let riskScore = BASE_SCORE[action_type] ?? 30;
+
+            if (action_type === "contract_call" && ETH_RE.test(targetClean)) {
+                riskScore = 52;
+                reasonCodes.push("contract_surface_preview");
+                checked = [...checked, "target_format", "contract_surface_heuristic"];
+                notChecked.push("full_contract_risk_engine");
+            } else {
+                if (targetClean.length < 8) {
+                    riskScore += 12;
+                    reasonCodes.push("target_too_short");
+                }
+                if (action_type === "payment") reasonCodes.push("payment_action_class");
+                if (action_type === "data_purchase" || action_type === "model_call") {
+                    reasonCodes.push("external_spend_surface");
+                }
             }
 
-            // Update DOM banner
-            const labelEl = document.getElementById('decisionLabel');
-            labelEl.textContent = decision;
-            labelEl.style.color = decisionColor;
-
-            const iconEl = document.getElementById('decisionIcon');
-            iconEl.style.color = decisionColor;
-            iconEl.setAttribute('data-lucide', decisionIcon);
-            
-            if (window.lucide) {
-                lucide.createIcons();
+            if (amount_usdc !== null && !Number.isNaN(amount_usdc)) {
+                checked.push("amount_usdc_present");
+                if (amount_usdc > 50) {
+                    riskScore = Math.min(100, riskScore + 15);
+                    reasonCodes.push("high_amount_usdc");
+                } else if (amount_usdc > 10) {
+                    riskScore = Math.min(100, riskScore + 5);
+                    reasonCodes.push("moderate_amount_usdc");
+                }
             }
 
-            const receipt = {
-                "schema": "trust-receipt-preview-v0",
-                "simulated_action": action,
-                "chain": chain,
-                "sentinel_decision": decision,
-                "rules_evaluated": rulesChecked,
-                "proven_boundary": {
-                    "checked": "Sentinel Alpha checks target bytecode reputation, risk metadata, and signature reputation.",
-                    "not_checked": "Does not prove smart contract code correctness, nor does it guarantee execution outcome."
-                },
-                "disclaimer": boundary,
-                "timestamp": new Date().toISOString()
+            riskScore = Math.max(0, Math.min(100, Math.round(riskScore)));
+            let decision = scoreToDecision(riskScore);
+            if (amount_usdc > 50 && decision === "allow") decision = "review";
+
+            const why = [];
+            if (decision === "block") {
+                why.push("High preview score suggests pausing autonomous execution until a human reviews policy.");
+            } else if (decision === "review") {
+                why.push("Moderate risk signals — document what was checked before spend or contract call.");
+            } else {
+                why.push("Lower preview score — still not a guarantee; confirm targets and limits in production.");
+            }
+            if (reasonCodes.includes("payment_action_class")) {
+                why.push("Payment actions move funds — buyers often want a Trust Receipt before treasury spend.");
+            }
+            if (reasonCodes.includes("contract_surface_preview")) {
+                why.push("Contract targets need bytecode and reputation checks on the paid API path.");
+            }
+            if (reasonCodes.includes("high_amount_usdc")) {
+                why.push("Large USDC amounts increase operational and compliance review burden.");
+            }
+
+            let recommended = "Proceed only if your operator policy accepts this preview tier; integrate the paid precheck API for production.";
+            if (decision === "review") {
+                recommended = "Request a $50 Trust Receipt Pilot to capture checked/not-checked boundaries for one real workflow.";
+            }
+            if (decision === "block") {
+                recommended = "Do not auto-execute; escalate to human approval and run paid Sentinel precheck before retry.";
+            }
+
+            return {
+                decision,
+                risk_score: riskScore,
+                why_it_matters: why,
+                checked,
+                not_checked: notChecked,
+                recommended_next_step: recommended,
             };
-
-            document.getElementById('receiptCode').textContent = JSON.stringify(receipt, null, 2);
         }
+
+        function renderChips(container, items) {
+            container.innerHTML = items
+                .map((x) => `<span class="list-chip">${x}</span>`)
+                .join("");
+        }
+
+        function renderResult(result) {
+            const decEl = document.getElementById("out_decision");
+            decEl.textContent = result.decision;
+            decEl.className = "decision-pill decision-" + result.decision;
+
+            document.getElementById("out_risk_score").textContent = String(result.risk_score);
+
+            const whyUl = document.getElementById("out_why");
+            whyUl.innerHTML = result.why_it_matters.map((w) => `<li>${w}</li>`).join("");
+
+            renderChips(document.getElementById("out_checked"), result.checked);
+            renderChips(document.getElementById("out_not_checked"), result.not_checked);
+            document.getElementById("out_next_step").textContent = result.recommended_next_step;
+        }
+
+        function runPreview(event) {
+            if (event) event.preventDefault();
+            const amountRaw = document.getElementById("amount_usdc").value;
+            const amount = amountRaw === "" ? null : parseFloat(amountRaw);
+            parseContext(document.getElementById("context").value);
+
+            const result = evaluatePreview({
+                action_type: document.getElementById("action_type").value,
+                target: document.getElementById("target").value,
+                chain: document.getElementById("chain").value,
+                amount_usdc: amount,
+            });
+            renderResult(result);
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            if (window.lucide) lucide.createIcons();
+            document.getElementById("previewForm").addEventListener("submit", runPreview);
+            runPreview();
+        });
     </script>
 </body>
 </html>
