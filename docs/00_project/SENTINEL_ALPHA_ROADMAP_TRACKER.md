@@ -159,6 +159,7 @@ Status: **Done**
 - v12.x public growth readiness (`GET /public/status`, `GET /public/metrics`, `REVENUE_FUNNEL.md`, `API_INTEGRATION_COPY_BLOCKS.md`; process-lifetime counters; no revenue/partnership claims)
 - v13.0 community validation signal — ReaWorks Trust Receipt: public/community feedback on acceptance boundaries; optional **$25** paid review **cancelled_or_paused** (BeezShield did not pay); **not revenue**
 - v13.0 first-revenue target — **direct buyer/operator** Trust Receipt pilot (`$25–$50` SOW); ReaWorks path is **not** first revenue
+- v13.x Agent Trust Loop Reference v0 (`AGENT_TRUST_LOOP_REFERENCE_V0.md` — AURA optional axis, Sentinel pre-execution, Nobulex-style canonical binding placeholder, AgentKit-style execution, Mycelium-style post-action trail, Trust Receipt v0 packaging; **composability research only**; **not verified integration**)
 - Agent commerce vision truth-filter update (UCP/AP2/Trust Object remain roadmap context)
 
 ## 5) Cost discipline
