@@ -1,4 +1,4 @@
-"""Generic agent/tool/payment action precheck (separate from contract risk-score)."""
+"""Agent Action Precheck v0 — deterministic signals for autonomous agent actions."""
 
 from __future__ import annotations
 
@@ -9,10 +9,68 @@ from services.risk_service.service import evaluate_contract_with_meta
 from services.scanner_engine import normalizeContractAddress
 
 POLICY_VERSION = "sentinel-policy-v0"
+RECOMMENDED_NEXT_STEP = "Request $50 Trust Receipt Pilot"
+
 _VALID_ACTION_TYPES = frozenset(
-    {"tool_call", "payment", "contract_call", "data_purchase", "model_call"}
+    {
+        "payment",
+        "contract_call",
+        "api_call",
+        "tool_call",
+        "data_purchase",
+        "workflow_execution",
+        "asset_transfer",
+    }
 )
+
+_BASE_ACTION_RISK = {
+    "payment": 35,
+    "contract_call": 45,
+    "api_call": 30,
+    "tool_call": 28,
+    "data_purchase": 32,
+    "workflow_execution": 38,
+    "asset_transfer": 40,
+}
+
+_EXTERNAL_VENDOR_ACTIONS = frozenset({"api_call", "data_purchase", "workflow_execution"})
+_WORKFLOW_DATA_ACTIONS = frozenset({"data_purchase", "workflow_execution"})
+_FUNDS_MOVEMENT_ACTIONS = frozenset({"payment", "asset_transfer"})
+
 _ETH_ADDRESS_RE = re.compile(r"^0x[0-9a-fA-F]{40}$")
+_URL_RE = re.compile(r"^https?://", re.IGNORECASE)
+
+_DEFAULT_NOT_CHECKED = [
+    "execution_quality",
+    "post_execution_profitability",
+    "vendor_internal_behavior",
+    "live_contract_risk_engine",
+    "legal_or_regulatory_approval",
+    "official_partnership_or_integration",
+]
+
+
+def parse_value_or_amount(raw: str | float | int | None) -> float | None:
+    """Parse numeric value from mixed strings ($50, 25 USDC, 100 API credits)."""
+    if raw is None:
+        return None
+    if isinstance(raw, (int, float)):
+        n = float(raw)
+        return n if n >= 0 else None
+    text = str(raw).strip()
+    if not text:
+        return None
+    normalized = text.replace("$", "").replace(",", "").lower()
+    for token in ("usdc", "usd", "api credits", "credits", "eur", "gbp"):
+        normalized = normalized.replace(token, "")
+    match = re.search(r"([\d.]+)", normalized)
+    if not match:
+        return None
+    try:
+        value = float(match.group(1))
+    except ValueError:
+        return None
+    return value if value >= 0 else None
 
 
 def _score_to_decision(score: int) -> str:
@@ -21,6 +79,11 @@ def _score_to_decision(score: int) -> str:
     if score >= 40:
         return "review"
     return "allow"
+
+
+def _max_decision(left: str, right: str) -> str:
+    order = {"allow": 0, "review": 1, "block": 2}
+    return left if order.get(left, 0) >= order.get(right, 0) else right
 
 
 def _map_engine_action(engine_action: str) -> str:
@@ -32,17 +95,7 @@ def _map_engine_action(engine_action: str) -> str:
     return "allow"
 
 
-def _base_score_for_action_type(action_type: str) -> int:
-    return {
-        "tool_call": 28,
-        "payment": 35,
-        "contract_call": 45,
-        "data_purchase": 32,
-        "model_call": 25,
-    }.get(action_type, 30)
-
-
-def _evaluate_contract_target(target: str, chain: str, metadata: dict[str, Any] | None) -> dict | None:
+def _evaluate_contract_target(target: str, chain: str, context: dict[str, Any] | None) -> dict | None:
     if not _ETH_ADDRESS_RE.match(target.strip()):
         return None
     try:
@@ -52,7 +105,7 @@ def _evaluate_contract_target(target: str, chain: str, metadata: dict[str, Any] 
     result = evaluate_contract_with_meta(
         contract_address=normalized,
         chain=chain,
-        context=metadata,
+        context=context,
     )
     response = result["response"]
     metrics = response.get("risk_metrics") or {}
@@ -62,98 +115,147 @@ def _evaluate_contract_target(target: str, chain: str, metadata: dict[str, Any] 
     return {
         "risk_score": score,
         "decision": _map_engine_action(engine_action),
-        "reason_codes": ["contract_risk_engine"],
+        "reason_codes": ["contract_risk_engine", "contract_like_target"],
         "checked": [
             "action_type",
-            "chain",
+            "chain_or_runtime",
             "target_format",
             "contract_risk_engine",
         ],
         "not_checked": [
             "execution_quality",
             "post_execution_profitability",
-            "official_agentkit_integration",
+            "vendor_internal_behavior",
         ],
     }
 
 
 def evaluate_agent_action_precheck(
     *,
-    agent_id: str | None,
+    agent_id: str | None = None,
     action_type: str,
     target: str,
-    chain: str,
-    amount_usdc: float | None,
-    metadata: dict[str, Any] | None,
+    chain_or_runtime: str | None = None,
+    value_or_amount: str | float | int | None = None,
+    context: dict[str, Any] | None = None,
+    # Backward-compatible kwargs (tests / legacy callers)
+    chain: str | None = None,
+    amount_usdc: float | None = None,
+    metadata: dict[str, Any] | None = None,
 ) -> dict:
-    """Return decision, risk_score, and sentinel_reason envelope."""
+    """Return decision, risk_score, reason_codes, checked/not_checked, and sentinel_reason envelope."""
     if action_type not in _VALID_ACTION_TYPES:
         raise ValueError("invalid_action_type")
 
-    normalized_chain = (chain or "base").strip().lower() or "base"
+    runtime = (chain_or_runtime or chain or "base").strip().lower() or "base"
     target_clean = (target or "").strip()
     if not target_clean:
         raise ValueError("empty_target")
 
-    meta = metadata if isinstance(metadata, dict) else {}
-    reason_codes: list[str] = []
-    checked = ["action_type", "chain", "target_present"]
-    not_checked = [
-        "execution_quality",
-        "post_execution_profitability",
-        "official_agentkit_integration",
-        "official_coinbase_partnership",
-    ]
-
-    contract_eval = None
-    if action_type == "contract_call":
-        contract_eval = _evaluate_contract_target(target_clean, normalized_chain, meta)
-
-    if contract_eval is not None:
-        risk_score = int(contract_eval["risk_score"])
-        decision = contract_eval["decision"]
-        reason_codes.extend(contract_eval["reason_codes"])
-        checked = list(dict.fromkeys(checked + contract_eval["checked"]))
-        not_checked = list(dict.fromkeys(not_checked + contract_eval["not_checked"]))
-    else:
-        risk_score = _base_score_for_action_type(action_type)
-        if len(target_clean) < 8:
-            risk_score += 12
-            reason_codes.append("target_too_short")
-        if action_type == "payment":
-            reason_codes.append("payment_action_class")
-        if action_type in {"data_purchase", "model_call"}:
-            reason_codes.append("external_spend_surface")
-        if agent_id:
-            checked.append("agent_id_present")
-        else:
-            not_checked.append("agent_id_absent")
-        decision = _score_to_decision(risk_score)
-
-    if amount_usdc is not None:
-        checked.append("amount_usdc_present")
-        if amount_usdc > 50:
-            risk_score = min(100, risk_score + 15)
-            reason_codes.append("high_amount_usdc")
-            if decision == "allow":
-                decision = "review"
-        elif amount_usdc > 10:
-            risk_score = min(100, risk_score + 5)
-            reason_codes.append("moderate_amount_usdc")
-
-    risk_score = max(0, min(100, int(risk_score)))
-    requires_human_approval = decision in {"review", "block"} or (
-        amount_usdc is not None and amount_usdc > 100
+    ctx = context if isinstance(context, dict) else (metadata if isinstance(metadata, dict) else {})
+    parsed_amount = parse_value_or_amount(
+        value_or_amount if value_or_amount is not None else amount_usdc
     )
 
-    return {
+    reason_codes: list[str] = []
+    checked = ["action_type", "chain_or_runtime", "target_present"]
+    not_checked = list(_DEFAULT_NOT_CHECKED)
+
+    risk_score = _BASE_ACTION_RISK[action_type]
+    reason_codes.append("base_action_risk")
+
+    # Target missing / malformed
+    if len(target_clean) < 8:
+        risk_score += 12
+        reason_codes.append("target_missing_or_malformed")
+        checked.append("target_length_heuristic")
+    if action_type == "api_call" and not _URL_RE.match(target_clean):
+        risk_score += 10
+        reason_codes.append("target_missing_or_malformed")
+        checked.append("api_target_format_heuristic")
+    if action_type == "contract_call" and not _ETH_ADDRESS_RE.match(target_clean):
+        risk_score += 12
+        reason_codes.append("contract_like_target")
+        checked.append("contract_surface_heuristic")
+
+    # External vendor / API risk
+    if action_type in _EXTERNAL_VENDOR_ACTIONS:
+        risk_score += 6
+        reason_codes.append("external_vendor_api_risk")
+        checked.append("external_vendor_surface")
+
+    # Workflow / data sensitivity
+    if action_type in _WORKFLOW_DATA_ACTIONS:
+        risk_score += 5
+        reason_codes.append("workflow_data_sensitivity")
+        checked.append("workflow_data_surface")
+
+    if action_type in _FUNDS_MOVEMENT_ACTIONS:
+        reason_codes.append("funds_or_asset_movement")
+
+    contract_eval = None
+    if action_type in {"contract_call", "asset_transfer"} and _ETH_ADDRESS_RE.match(target_clean):
+        contract_eval = _evaluate_contract_target(target_clean, runtime, ctx)
+
+    decision = _score_to_decision(risk_score)
+
+    if contract_eval is not None:
+        risk_score = max(risk_score, int(contract_eval["risk_score"]))
+        decision = _max_decision(decision, contract_eval["decision"])
+        reason_codes = list(dict.fromkeys(reason_codes + contract_eval["reason_codes"]))
+        checked = list(dict.fromkeys(checked + contract_eval["checked"]))
+        not_checked = list(
+            dict.fromkeys(
+                [x for x in not_checked if x != "live_contract_risk_engine"]
+                + contract_eval["not_checked"]
+            )
+        )
+
+    if parsed_amount is not None:
+        checked.append("value_or_amount_present")
+        reason_codes.append("value_amount_risk")
+        if parsed_amount > 100:
+            risk_score = min(100, risk_score + 25)
+            reason_codes.append("high_value_amount")
+        elif parsed_amount > 50:
+            risk_score = min(100, risk_score + 15)
+            reason_codes.append("high_value_amount")
+        elif parsed_amount > 10:
+            risk_score = min(100, risk_score + 5)
+            reason_codes.append("moderate_value_amount")
+        decision = _max_decision(decision, _score_to_decision(risk_score))
+        if parsed_amount > 50:
+            decision = _max_decision(decision, "review")
+
+    if agent_id:
+        checked.append("agent_id_present")
+    else:
+        not_checked.append("agent_id_absent")
+
+    risk_score = max(0, min(100, int(risk_score)))
+    decision = _max_decision(decision, _score_to_decision(risk_score))
+
+    reason_codes_sorted = sorted(set(reason_codes))
+    checked_unique = list(dict.fromkeys(checked))
+    not_checked_unique = list(dict.fromkeys(not_checked))
+
+    requires_human_approval = decision in {"review", "block"} or (
+        parsed_amount is not None and parsed_amount > 100
+    )
+
+    payload = {
         "decision": decision,
         "risk_score": risk_score,
+        "reason_codes": reason_codes_sorted,
+        "checked": checked_unique,
+        "not_checked": not_checked_unique,
+        "recommended_next_step": RECOMMENDED_NEXT_STEP,
         "sentinel_reason": {
             "policy_version": POLICY_VERSION,
-            "reason_codes": sorted(set(reason_codes)),
-            "checked": checked,
-            "not_checked": not_checked,
+            "reason_codes": reason_codes_sorted,
+            "checked": checked_unique,
+            "not_checked": not_checked_unique,
             "requires_human_approval": requires_human_approval,
         },
     }
+    return payload

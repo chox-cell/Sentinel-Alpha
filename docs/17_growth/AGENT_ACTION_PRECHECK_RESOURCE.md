@@ -1,33 +1,45 @@
-# Agent Action Precheck x402 resource
+# Agent Action Precheck v0 (x402 resource)
 
 ## Purpose
 
-Generic **x402-paid** precheck for agent, tool, payment, and data actions — separate from the x402scan-registered contract risk-score resource.
+**x402-paid** precheck for autonomous agent actions — payments, API calls, tool calls, data purchases, contract calls, asset transfers, and workflows — separate from the x402scan-registered contract risk-score resource.
 
 | Surface | Path | Registration / discovery |
 | --- | --- | --- |
 | **x402scan (v1, unchanged)** | `POST /contracts/risk-score` | x402 v1 body-first `402`; no `PAYMENT-REQUIRED` |
 | **Bazaar / Agentic.Market (v2)** | `POST /agent-actions/precheck` | x402 v2 + `PAYMENT-REQUIRED` + `extensions.bazaar` |
 
-Related strategy: `docs/00_project/BEEZSHIELD_AGENT_CONTROL_PLANE.md`.
-
 ## Request (JSON body)
 
 ```json
 {
-  "agent_id": "optional string",
-  "action_type": "tool_call|payment|contract_call|data_purchase|model_call",
-  "target": "string",
-  "chain": "base",
-  "amount_usdc": 0.0,
-  "metadata": {}
+  "action_type": "api_call",
+  "target": "https://api.example.com/v1/agents/run",
+  "chain_or_runtime": "base",
+  "value_or_amount": "25 USDC",
+  "context": {},
+  "agent_id": "optional"
 }
 ```
 
-- **`action_type`** (required): one of `tool_call`, `payment`, `contract_call`, `data_purchase`, `model_call`.
-- **`target`** (required): opaque target string (URL, tool id, contract address, purchase id, etc.).
-- **`chain`** (required, default `base`): chain context for evaluation.
-- **`agent_id`**, **`amount_usdc`**, **`metadata`**: optional.
+- **`action_type`** (required): `payment` | `contract_call` | `api_call` | `tool_call` | `data_purchase` | `workflow_execution` | `asset_transfer`
+- **`target`** (required): API URL, tool id, workflow id, contract ref, asset target, etc.
+- **`chain_or_runtime`** (optional, default `base`): chain or runtime label (`base`, `ethereum`, `aws-lambda`, `temporal`, …)
+- **`value_or_amount`** (optional): numeric or mixed string (`$50`, `25 USDC`, `100 API credits`)
+- **`context`** (optional): non-secret metadata object
+
+**Legacy aliases (accepted):** `chain` → `chain_or_runtime`; `amount_usdc` → `value_or_amount`; `metadata` → `context`.
+
+## Deterministic signals (v0)
+
+| Signal | Description |
+| --- | --- |
+| `base_action_risk` | Per `action_type` base score |
+| `value_amount_risk` | Parsed amount tiers (>10 / >50 / >100) |
+| `target_missing_or_malformed` | Short targets; non-URL `api_call` targets |
+| `external_vendor_api_risk` | `api_call`, `data_purchase`, `workflow_execution` |
+| `contract_like_target` | Contract/asset paths; live engine when `0x` address |
+| `workflow_data_sensitivity` | `data_purchase`, `workflow_execution` |
 
 ## Response (paid path)
 
@@ -35,6 +47,10 @@ Related strategy: `docs/00_project/BEEZSHIELD_AGENT_CONTROL_PLANE.md`.
 {
   "decision": "allow|review|block",
   "risk_score": 0,
+  "reason_codes": [],
+  "checked": [],
+  "not_checked": [],
+  "recommended_next_step": "Request $50 Trust Receipt Pilot",
   "sentinel_reason": {
     "policy_version": "sentinel-policy-v0",
     "reason_codes": [],
@@ -45,13 +61,13 @@ Related strategy: `docs/00_project/BEEZSHIELD_AGENT_CONTROL_PLANE.md`.
 }
 ```
 
-When `action_type` is `contract_call` and `target` is a valid `0x` address, scoring may delegate to the existing contract risk engine (same family as risk-score, not a duplicate x402scan registration).
+When `target` is a valid `0x` address on `contract_call` or `asset_transfer`, scoring may incorporate the contract risk engine (same family as `/contracts/risk-score`, not a duplicate x402scan registration).
 
 ## Pricing
 
-- **Lane:** `basic` (default via `X-SENTINEL-LANE` or implicit).
-- **Price:** **0.02 USDC** on Base (smallest existing paid lane; no new 0.01 tier).
-- **Demo:** `PAYMENT-SIGNATURE: demo` when `PAYMENT_MODE=demo`.
+- **Lane:** `basic` (default)
+- **Price:** **0.02 USDC** on Base
+- **Demo:** `PAYMENT-SIGNATURE: demo` when `PAYMENT_MODE=demo`
 
 ## Discovery
 
@@ -60,28 +76,22 @@ When `action_type` is `contract_call` and `target` is a valid `0x` address, scor
 | `/openapi.json` | **POST `/contracts/risk-score` only** (x402scan; unchanged) |
 | `/openapi.bazaar.json` | POST `/contracts/risk-score-v2` **and** POST `/agent-actions/precheck` |
 
-Unpaid POST to `/agent-actions/precheck` returns **HTTP 402** with:
-
-- `x402Version`: **2**
-- **`PAYMENT-REQUIRED`** header (matches body)
-- **`extensions.bazaar`**: `toolName` `beezshield_agent_action_precheck`
-
 ## Claim boundaries
 
 **Allowed**
 
-- Separate Bazaar-compatible resource for generic agent/tool/payment precheck.
-- Pre-execution **policy assistance** with Sentinel Reason envelope fields.
-- Pricing and x402 discovery facts as implemented.
+- Pre-execution policy assistance with explicit `checked` / `not_checked` lists
+- Separate Bazaar resource for agent-action precheck
 
 **Forbidden**
 
-- This is **not a security guarantee** or “safe to execute” certification.
-- This is **not execution-quality proof** or post-trade profitability proof.
-- This is **not official AgentKit** integration, **not official Coinbase** partnership, and **not a Base partnership** claim.
-- Replacing or migrating x402scan off `/contracts/risk-score` without explicit re-registration.
+- **Not a security guarantee**
+- **Not execution-quality proof**
+- **Not legal/regulatory approval**
+- **No official partnership or integration claims** (AgentKit, Coinbase, x402 ecosystems, vendors)
+- Replacing x402scan v1 registration on `/contracts/risk-score`
 
 ## Integration notes
 
-- Use **`/agent-actions/precheck`** for control-plane pre-checks; keep **`/contracts/risk-score`** for contract-focused x402scan flows.
-- Human approval may be indicated via `sentinel_reason.requires_human_approval`; this is advisory only.
+- Use **`/agent-actions/precheck`** for generic agent actions; use **`/contracts/risk-score`** for x402scan contract scoring.
+- `recommended_next_step` is advisory copy for paid Trust Receipt pilots.

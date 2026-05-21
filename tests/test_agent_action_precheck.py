@@ -1,16 +1,30 @@
-"""Agent Action Precheck x402 resource — v1 unchanged, v2 discovery, output shape, claim boundaries."""
+"""Agent Action Precheck v0 — deterministic signals, x402 discovery, claim boundaries."""
 
 import base64
 import json
 from pathlib import Path
 
+import pytest
 from fastapi.testclient import TestClient
 
 from apps.api.main import app
-from services.agent_action.precheck import evaluate_agent_action_precheck
+from services.agent_action.precheck import (
+    evaluate_agent_action_precheck,
+    parse_value_or_amount,
+)
 from services.x402.payment import BASE_MAINNET_USDC_CONTRACT
 
 DOC = Path("docs/17_growth/AGENT_ACTION_PRECHECK_RESOURCE.md")
+
+ACTION_TYPES = (
+    "payment",
+    "contract_call",
+    "api_call",
+    "tool_call",
+    "data_purchase",
+    "workflow_execution",
+    "asset_transfer",
+)
 
 
 def _real_unpaid(monkeypatch, wallet: str = "0x_agent_precheck_probe") -> None:
@@ -31,10 +45,123 @@ def _precheck_payload(**overrides):
     base = {
         "action_type": "tool_call",
         "target": "https://api.example.com/tools/search",
-        "chain": "base",
+        "chain_or_runtime": "base",
     }
     base.update(overrides)
     return base
+
+
+@pytest.mark.parametrize("raw,expected", [
+    ("$50", 50.0),
+    ("25 USDC", 25.0),
+    ("100 API credits", 100.0),
+    (42, 42.0),
+    ("", None),
+])
+def test_parse_value_or_amount_mixed_formats(raw, expected):
+    assert parse_value_or_amount(raw) == expected
+
+
+@pytest.mark.parametrize("action_type", ACTION_TYPES)
+def test_all_action_types_return_valid_decision(action_type):
+    target = "https://api.example.com/v1/agent/run"
+    if action_type == "contract_call":
+        target = "0x1111111111111111111111111111111111111111"
+    result = evaluate_agent_action_precheck(
+        agent_id=None,
+        action_type=action_type,
+        target=target,
+        chain_or_runtime="base",
+        value_or_amount=None,
+        context={},
+    )
+    assert result["decision"] in {"allow", "review", "block"}
+    assert 0 <= result["risk_score"] <= 100
+    assert result["recommended_next_step"] == "Request $50 Trust Receipt Pilot"
+    assert "base_action_risk" in result["reason_codes"]
+    assert "execution_quality" in result["not_checked"]
+    assert "legal_or_regulatory_approval" in result["not_checked"]
+    assert "official_partnership_or_integration" in result["not_checked"]
+
+
+def test_precheck_allow_low_risk_tool_call():
+    result = evaluate_agent_action_precheck(
+        agent_id=None,
+        action_type="tool_call",
+        target="https://api.example.com/tools/search",
+        chain_or_runtime="base",
+        value_or_amount=None,
+        context={},
+    )
+    assert result["decision"] == "allow"
+    assert result["risk_score"] < 40
+
+
+def test_precheck_review_moderate_value_payment():
+    result = evaluate_agent_action_precheck(
+        agent_id=None,
+        action_type="payment",
+        target="treasury:operator-payout-001",
+        chain_or_runtime="base",
+        value_or_amount="$55",
+        context={},
+    )
+    assert result["decision"] == "review"
+    assert "value_amount_risk" in result["reason_codes"]
+    assert "high_value_amount" in result["reason_codes"]
+
+
+def test_precheck_block_high_value_contract_surface():
+    result = evaluate_agent_action_precheck(
+        agent_id=None,
+        action_type="contract_call",
+        target="contract_hash:unverified-001",
+        chain_or_runtime="base",
+        value_or_amount="$200",
+        context={},
+    )
+    assert result["decision"] == "block"
+    assert result["risk_score"] >= 75
+    assert "contract_like_target" in result["reason_codes"]
+
+
+def test_precheck_api_call_external_vendor_signal():
+    result = evaluate_agent_action_precheck(
+        agent_id=None,
+        action_type="api_call",
+        target="https://vendor.example.com/v1/execute",
+        chain_or_runtime="aws-lambda",
+        value_or_amount=None,
+        context={},
+    )
+    assert "external_vendor_api_risk" in result["reason_codes"]
+    assert "external_vendor_surface" in result["checked"]
+
+
+def test_precheck_workflow_data_sensitivity_signal():
+    result = evaluate_agent_action_precheck(
+        agent_id=None,
+        action_type="workflow_execution",
+        target="workflow:invoice-settlement-v2",
+        chain_or_runtime="temporal",
+        value_or_amount=None,
+        context={},
+    )
+    assert "workflow_data_sensitivity" in result["reason_codes"]
+
+
+def test_precheck_legacy_chain_and_amount_aliases():
+    result = evaluate_agent_action_precheck(
+        agent_id=None,
+        action_type="data_purchase",
+        target="dataset:market-prices-daily",
+        chain="base",
+        amount_usdc=12.0,
+        metadata={"tier": "pilot"},
+    )
+    assert result["decision"] in {"allow", "review", "block"}
+    assert "value_or_amount_present" in result["checked"]
+    assert "moderate_value_amount" in result["reason_codes"]
 
 
 def test_v1_risk_score_still_body_first_without_payment_required_header(monkeypatch):
@@ -65,7 +192,7 @@ def test_agent_precheck_v2_unpaid_has_payment_required_and_bazaar(monkeypatch):
         bazaar = payload["extensions"]["bazaar"]
         assert bazaar["info"]["toolName"] == "beezshield_agent_action_precheck"
         assert bazaar["info"]["input"]["method"] == "POST"
-        assert bazaar["schema"]["input"]["required"] == ["action_type", "target", "chain"]
+        assert bazaar["schema"]["input"]["required"] == ["action_type", "target"]
         a0 = payload["accepts"][0]
         assert a0["amount"] == "20000"
         assert a0["network"] == "base"
@@ -76,7 +203,7 @@ def test_agent_precheck_demo_paid_output_shape(monkeypatch):
     monkeypatch.setenv("RATE_LIMIT_ENABLED", "false")
     r = TestClient(app).post(
         "/agent-actions/precheck",
-        json=_precheck_payload(),
+        json=_precheck_payload(value_or_amount="10 API credits"),
         headers={"PAYMENT-SIGNATURE": "demo"},
     )
     assert r.status_code == 200
@@ -84,29 +211,24 @@ def test_agent_precheck_demo_paid_output_shape(monkeypatch):
     assert body["decision"] in {"allow", "review", "block"}
     assert isinstance(body["risk_score"], int)
     assert 0 <= body["risk_score"] <= 100
+    assert body["recommended_next_step"] == "Request $50 Trust Receipt Pilot"
+    assert isinstance(body["reason_codes"], list)
+    assert isinstance(body["checked"], list)
+    assert isinstance(body["not_checked"], list)
     reason = body["sentinel_reason"]
     assert reason["policy_version"] == "sentinel-policy-v0"
-    assert isinstance(reason["reason_codes"], list)
-    assert isinstance(reason["checked"], list)
-    assert isinstance(reason["not_checked"], list)
-    assert isinstance(reason["requires_human_approval"], bool)
+    assert reason["reason_codes"] == body["reason_codes"]
     assert "billing" in body
 
 
-def test_evaluate_precheck_service_shape():
-    result = evaluate_agent_action_precheck(
-        agent_id=None,
-        action_type="payment",
-        target="treasury:demo-001",
-        chain="base",
-        amount_usdc=5.0,
-        metadata={},
+def test_invalid_action_type_rejected(monkeypatch):
+    monkeypatch.setenv("RATE_LIMIT_ENABLED", "false")
+    r = TestClient(app).post(
+        "/agent-actions/precheck",
+        json=_precheck_payload(action_type="model_call"),
+        headers={"PAYMENT-SIGNATURE": "demo"},
     )
-    assert result["decision"] in {"allow", "review", "block"}
-    assert 0 <= result["risk_score"] <= 100
-    sr = result["sentinel_reason"]
-    assert sr["policy_version"] == "sentinel-policy-v0"
-    assert "execution_quality" in sr["not_checked"]
+    assert r.status_code == 422
 
 
 def test_resource_doc_exists_and_claim_boundaries():
@@ -118,8 +240,7 @@ def test_resource_doc_exists_and_claim_boundaries():
     for marker in (
         "not a security guarantee",
         "not execution-quality",
-        "not official agentkit",
-        "coinbase",
-        "base partnership",
+        "legal",
+        "partnership",
     ):
         assert marker in low, f"missing claim boundary: {marker!r}"

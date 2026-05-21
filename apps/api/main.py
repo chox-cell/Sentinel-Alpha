@@ -11,7 +11,7 @@ load_dotenv(_REPO_ROOT / ".env", override=True)
 
 from fastapi import BackgroundTasks, FastAPI, Header, HTTPException, Request
 from fastapi.responses import JSONResponse, Response
-from pydantic import BaseModel, ValidationError
+from pydantic import AliasChoices, BaseModel, Field, ValidationError
 from typing import Optional, Dict, Any, Literal
 
 from apps.webhooks.quicknode import router as quicknode_router
@@ -96,13 +96,28 @@ class RequestModel(BaseModel):
 
 class AgentActionPrecheckRequest(BaseModel):
     action_type: Literal[
-        "tool_call", "payment", "contract_call", "data_purchase", "model_call"
+        "payment",
+        "contract_call",
+        "api_call",
+        "tool_call",
+        "data_purchase",
+        "workflow_execution",
+        "asset_transfer",
     ]
     target: str
-    chain: str = "base"
+    chain_or_runtime: str = Field(
+        default="base",
+        validation_alias=AliasChoices("chain_or_runtime", "chain"),
+    )
+    value_or_amount: Optional[str | float] = Field(
+        default=None,
+        validation_alias=AliasChoices("value_or_amount", "amount_usdc"),
+    )
+    context: Dict[str, Any] = Field(
+        default_factory=dict,
+        validation_alias=AliasChoices("context", "metadata"),
+    )
     agent_id: Optional[str] = None
-    amount_usdc: Optional[float] = None
-    metadata: Dict[str, Any] = {}
 
 
 _RISK_SCORE_POST_OPENAPI_EXTRA = {
@@ -137,9 +152,10 @@ _AGENT_PRECHECK_POST_OPENAPI_EXTRA = {
             "application/json": {
                 "schema": AgentActionPrecheckRequest.model_json_schema(),
                 "example": {
-                    "action_type": "contract_call",
-                    "target": "contract_id_hash:demo-placeholder-001",
-                    "chain": "base",
+                    "action_type": "api_call",
+                    "target": "https://api.example.com/v1/agents/run",
+                    "chain_or_runtime": "base",
+                    "value_or_amount": "25 USDC",
                 },
             }
         },
@@ -542,9 +558,9 @@ async def _execute_paid_agent_action_precheck(
             agent_id=req.agent_id,
             action_type=req.action_type,
             target=req.target,
-            chain=req.chain,
-            amount_usdc=req.amount_usdc,
-            metadata=req.metadata,
+            chain_or_runtime=req.chain_or_runtime,
+            value_or_amount=req.value_or_amount,
+            context=req.context,
         )
     except ValueError as exc:
         code = str(exc)

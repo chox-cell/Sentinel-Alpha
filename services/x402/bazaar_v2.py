@@ -151,19 +151,24 @@ def x402_v2_discovery_headers(challenge_body: dict) -> dict[str, str]:
 AGENT_ACTION_PRECHECK_PATH = "/agent-actions/precheck"
 
 _BAZAAR_AGENT_INPUT_EXAMPLE = {
-    "action_type": "contract_call",
-    "target": "contract_id_hash:demo-placeholder-001",
-    "chain": "base",
+    "action_type": "api_call",
+    "target": "https://api.example.com/v1/agents/run",
+    "chain_or_runtime": "base",
+    "value_or_amount": "25 USDC",
 }
 
 _BAZAAR_AGENT_OUTPUT_EXAMPLE = {
     "decision": "review",
     "risk_score": 42,
+    "reason_codes": ["base_action_risk", "external_vendor_api_risk"],
+    "checked": ["action_type", "chain_or_runtime", "target_present"],
+    "not_checked": ["execution_quality", "legal_or_regulatory_approval"],
+    "recommended_next_step": "Request $50 Trust Receipt Pilot",
     "sentinel_reason": {
         "policy_version": "sentinel-policy-v0",
-        "reason_codes": ["contract_risk_engine"],
-        "checked": ["action_type", "chain", "contract_risk_engine"],
-        "not_checked": ["execution_quality", "official_agentkit_integration"],
+        "reason_codes": ["base_action_risk", "external_vendor_api_risk"],
+        "checked": ["action_type", "chain_or_runtime", "target_present"],
+        "not_checked": ["execution_quality", "legal_or_regulatory_approval"],
         "requires_human_approval": True,
     },
 }
@@ -180,10 +185,9 @@ def _bazaar_extensions_agent_precheck() -> dict:
                 "toolName": "beezshield_agent_action_precheck",
                 "title": "BeezShield Agent Action Precheck",
                 "description": (
-                    "Generic pre-execution policy check for agent tool calls, payments, "
-                    "contract calls, data purchases, and model calls. Returns Sentinel Reason "
-                    "envelope fields. Policy assistance only — not a security guarantee, "
-                    "partnership, or endorsement."
+                    "Pre-execution policy check for payments, API calls, tool calls, data "
+                    "purchases, contract calls, asset transfers, and workflows. Policy "
+                    "assistance only — not a security guarantee, partnership, or endorsement."
                 ),
                 "input": {
                     "type": "http",
@@ -199,34 +203,50 @@ def _bazaar_extensions_agent_precheck() -> dict:
             "schema": {
                 "input": {
                     "type": "object",
-                    "required": ["action_type", "target", "chain"],
+                    "required": ["action_type", "target"],
                     "properties": {
                         "agent_id": {"type": "string"},
                         "action_type": {
                             "type": "string",
                             "enum": [
-                                "tool_call",
                                 "payment",
                                 "contract_call",
+                                "api_call",
+                                "tool_call",
                                 "data_purchase",
-                                "model_call",
+                                "workflow_execution",
+                                "asset_transfer",
                             ],
                         },
                         "target": {"type": "string"},
+                        "chain_or_runtime": {"type": "string"},
                         "chain": {"type": "string"},
+                        "value_or_amount": {"type": "string"},
                         "amount_usdc": {"type": "number"},
+                        "context": {"type": "object"},
                         "metadata": {"type": "object"},
                     },
                 },
                 "output": {
                     "type": "object",
-                    "required": ["decision", "risk_score", "sentinel_reason"],
+                    "required": [
+                        "decision",
+                        "risk_score",
+                        "reason_codes",
+                        "checked",
+                        "not_checked",
+                        "recommended_next_step",
+                    ],
                     "properties": {
                         "decision": {
                             "type": "string",
                             "enum": ["allow", "review", "block"],
                         },
                         "risk_score": {"type": "number"},
+                        "reason_codes": {"type": "array"},
+                        "checked": {"type": "array"},
+                        "not_checked": {"type": "array"},
+                        "recommended_next_step": {"type": "string"},
                         "sentinel_reason": {"type": "object"},
                     },
                 },
