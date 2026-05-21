@@ -12,7 +12,7 @@ load_dotenv(_REPO_ROOT / ".env", override=True)
 from fastapi import BackgroundTasks, FastAPI, Header, HTTPException, Request
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, ValidationError
-from typing import Optional, Dict, Any
+from typing import Optional, Dict, Any, Literal
 
 from apps.webhooks.quicknode import router as quicknode_router
 from services.x402.coinbase import verify_demo_payment
@@ -24,8 +24,10 @@ from services.x402.payment import (
 )
 from services.x402.bazaar_v2 import (
     build_x402_challenge_v2_bazaar,
+    build_x402_challenge_v2_bazaar_agent_precheck,
     x402_v2_discovery_headers,
 )
+from services.agent_action.precheck import evaluate_agent_action_precheck
 from services.x402.onchain_verifier import get_onchain_verification_status
 from services.x402.replay_guard import get_replay_status
 from services.x402.settlement_ledger import get_settlement_status
@@ -92,6 +94,17 @@ class RequestModel(BaseModel):
     context: Optional[Dict[str, Any]] = None
 
 
+class AgentActionPrecheckRequest(BaseModel):
+    action_type: Literal[
+        "tool_call", "payment", "contract_call", "data_purchase", "model_call"
+    ]
+    target: str
+    chain: str = "base"
+    agent_id: Optional[str] = None
+    amount_usdc: Optional[float] = None
+    metadata: Dict[str, Any] = {}
+
+
 _RISK_SCORE_POST_OPENAPI_EXTRA = {
     "requestBody": {
         "required": True,
@@ -115,6 +128,27 @@ _RISK_SCORE_POST_OPENAPI_EXTRA = {
 _RISK_SCORE_V2_POST_OPENAPI_EXTRA = {
     "requestBody": _RISK_SCORE_POST_OPENAPI_EXTRA["requestBody"],
     "x-payment-info": _RISK_SCORE_POST_OPENAPI_EXTRA["x-payment-info"],
+}
+
+_AGENT_PRECHECK_POST_OPENAPI_EXTRA = {
+    "requestBody": {
+        "required": True,
+        "content": {
+            "application/json": {
+                "schema": AgentActionPrecheckRequest.model_json_schema(),
+                "example": {
+                    "action_type": "contract_call",
+                    "target": "contract_id_hash:demo-placeholder-001",
+                    "chain": "base",
+                },
+            }
+        },
+    },
+    "x-payment-info": {
+        "authMode": "paid",
+        "protocols": ["x402"],
+        "price": {"amount": "0.02", "currency": "USDC"},
+    },
 }
 
 
@@ -154,6 +188,17 @@ def _post_prepayment_discovery_response(lane: str) -> JSONResponse:
 def _post_v2_prepayment_discovery_response(lane: str) -> JSONResponse:
     """Bazaar / Agentic.Market: x402 v2 body + PAYMENT-REQUIRED header (separate from v1 resource)."""
     challenge = build_x402_challenge_v2_bazaar(lane=lane)
+    record_unpaid_discovery_402()
+    return JSONResponse(
+        status_code=402,
+        content=challenge,
+        headers=x402_v2_discovery_headers(challenge),
+    )
+
+
+def _post_agent_precheck_v2_discovery_response(lane: str) -> JSONResponse:
+    """Agent Action Precheck: x402 v2 + Bazaar discovery (does not alter /contracts/risk-score v1)."""
+    challenge = build_x402_challenge_v2_bazaar_agent_precheck(lane=lane)
     record_unpaid_discovery_402()
     return JSONResponse(
         status_code=402,
@@ -479,9 +524,115 @@ async def risk_score_v2(
     )
 
 
+async def _execute_paid_agent_action_precheck(
+    req: AgentActionPrecheckRequest,
+    payment_signature: str | None,
+    x402_payment_hdr: str | None,
+    lane: str,
+) -> dict:
+    payment_billing = require_x402_payment(
+        {
+            "PAYMENT-SIGNATURE": payment_signature,
+            "X402-PAYMENT": x402_payment_hdr,
+        },
+        lane=lane,
+    )
+    try:
+        result = evaluate_agent_action_precheck(
+            agent_id=req.agent_id,
+            action_type=req.action_type,
+            target=req.target,
+            chain=req.chain,
+            amount_usdc=req.amount_usdc,
+            metadata=req.metadata,
+        )
+    except ValueError as exc:
+        code = str(exc)
+        if code == "invalid_action_type":
+            raise HTTPException(status_code=422, detail={"error": code}) from exc
+        if code == "empty_target":
+            raise HTTPException(status_code=422, detail={"error": code}) from exc
+        raise HTTPException(status_code=422, detail={"error": "invalid_request"}) from exc
+
+    if isinstance(payment_billing, dict):
+        tiers = get_pricing_tiers()
+        result["billing"] = {
+            "amount": payment_billing.get("amount", f"{tiers.get(lane, tiers['basic']):.2f}"),
+            "method": payment_billing.get("method", "x402"),
+            "status": payment_billing.get("status", "demo"),
+        }
+    record_paid_request()
+    return result
+
+
+@app.post(
+    "/agent-actions/precheck",
+    include_in_schema=False,
+    summary="Agent action precheck (x402 v2 / Bazaar)",
+    description=(
+        "Generic x402-paid precheck for agent tool calls, payments, and contract actions. "
+        "Unpaid POST returns HTTP 402 with x402Version 2, PAYMENT-REQUIRED header, and "
+        "extensions.bazaar. Does not replace x402scan v1 registration on /contracts/risk-score. "
+        "Pre-execution policy assistance only — not a security guarantee."
+    ),
+    responses={
+        402: {"description": "Payment required — x402 v2 + Bazaar discovery"},
+        200: {"description": "Precheck JSON (paid)"},
+        422: {"description": "Invalid request body (paid path only, after payment gate)"},
+    },
+)
+async def agent_action_precheck(
+    request: Request,
+    payment_signature: str | None = Header(default=None, alias="PAYMENT-SIGNATURE"),
+    x402_payment_hdr: str | None = Header(default=None, alias="X402-PAYMENT"),
+    x_sentinel_lane: str | None = Header(default=None, alias="X-SENTINEL-LANE"),
+):
+    client_ip = request.client.host if (request and request.client) else None
+    if not _rate_limit_allow(client_ip):
+        raise HTTPException(status_code=429, detail={"error": "rate_limit_exceeded"})
+
+    payment_signature = payment_signature if isinstance(payment_signature, str) else None
+    x402_payment_hdr = x402_payment_hdr if isinstance(x402_payment_hdr, str) else None
+    lane_raw = x_sentinel_lane if isinstance(x_sentinel_lane, str) else None
+    lane = (lane_raw.strip().lower() if isinstance(lane_raw, str) and lane_raw.strip() else "basic")
+    if lane not in _SUPPORTED_LANES:
+        return JSONResponse(status_code=400, content={"error": "invalid_lane"})
+
+    mode = (os.getenv("PAYMENT_MODE", "demo") or "demo").strip().lower()
+
+    if mode == "demo":
+        if not verify_demo_payment(payment_signature):
+            return _post_agent_precheck_v2_discovery_response(lane)
+    else:
+        x402_enabled = (os.getenv("X402_ENABLED", "false") or "false").strip().lower() in {
+            "1",
+            "true",
+            "yes",
+            "on",
+        }
+        if not x402_enabled:
+            return JSONResponse(status_code=402, content={"detail": {"error": "x402_disabled"}})
+        xp = (x402_payment_hdr or "").strip()
+        if not xp:
+            return _post_agent_precheck_v2_discovery_response(lane)
+
+    payload = await _parse_risk_score_json_body(request)
+    try:
+        req = AgentActionPrecheckRequest.model_validate(payload)
+    except ValidationError as exc:
+        raise HTTPException(status_code=422, detail=exc.errors()) from exc
+
+    return await _execute_paid_agent_action_precheck(
+        req,
+        payment_signature,
+        x402_payment_hdr,
+        lane,
+    )
+
+
 @app.get("/openapi.bazaar.json", include_in_schema=False)
 def openapi_bazaar_json():
-    """Dedicated OpenAPI for Bazaar v2 resource only (excluded from x402scan /openapi.json)."""
+    """Dedicated OpenAPI for Bazaar v2 resources (excluded from x402scan /openapi.json)."""
     base = app.openapi()
     return {
         "openapi": base.get("openapi", "3.1.0"),
@@ -489,8 +640,9 @@ def openapi_bazaar_json():
             **base.get("info", {}),
             "title": "BeezShield Sentinel Alpha — Bazaar x402 v2",
             "description": (
-                "Discovery schema for POST /contracts/risk-score-v2 only. "
-                "x402scan registration remains on /contracts/risk-score (v1)."
+                "Discovery schema for POST /contracts/risk-score-v2 and "
+                "POST /agent-actions/precheck. x402scan registration remains on "
+                "/contracts/risk-score (v1)."
             ),
         },
         "paths": {
@@ -510,7 +662,24 @@ def openapi_bazaar_json():
                     },
                     "x-payment-info": _RISK_SCORE_V2_POST_OPENAPI_EXTRA["x-payment-info"],
                 }
-            }
+            },
+            "/agent-actions/precheck": {
+                "post": {
+                    "summary": "Agent action precheck (x402 v2 / Bazaar)",
+                    "description": (
+                        "Generic agent/tool/payment action precheck. Returns Sentinel Reason "
+                        "envelope. Pre-execution policy assistance only — not a security guarantee."
+                    ),
+                    "operationId": "agent_action_precheck",
+                    "requestBody": _AGENT_PRECHECK_POST_OPENAPI_EXTRA["requestBody"],
+                    "responses": {
+                        "402": {"description": "Payment required — x402 v2 + extensions.bazaar"},
+                        "200": {"description": "Precheck JSON (paid)"},
+                        "422": {"description": "Invalid request body (paid path only)"},
+                    },
+                    "x-payment-info": _AGENT_PRECHECK_POST_OPENAPI_EXTRA["x-payment-info"],
+                }
+            },
         },
     }
 

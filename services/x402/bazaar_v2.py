@@ -146,3 +146,109 @@ def x402_v2_discovery_headers(challenge_body: dict) -> dict[str, str]:
         "PAYMENT-REQUIRED": encode_payment_required_header_v2(challenge_body),
         "Access-Control-Expose-Headers": "PAYMENT-REQUIRED",
     }
+
+
+AGENT_ACTION_PRECHECK_PATH = "/agent-actions/precheck"
+
+_BAZAAR_AGENT_INPUT_EXAMPLE = {
+    "action_type": "contract_call",
+    "target": "contract_id_hash:demo-placeholder-001",
+    "chain": "base",
+}
+
+_BAZAAR_AGENT_OUTPUT_EXAMPLE = {
+    "decision": "review",
+    "risk_score": 42,
+    "sentinel_reason": {
+        "policy_version": "sentinel-policy-v0",
+        "reason_codes": ["contract_risk_engine"],
+        "checked": ["action_type", "chain", "contract_risk_engine"],
+        "not_checked": ["execution_quality", "official_agentkit_integration"],
+        "requires_human_approval": True,
+    },
+}
+
+
+def agent_action_precheck_resource_public_url() -> str:
+    return f"{_public_api_base()}{AGENT_ACTION_PRECHECK_PATH}"
+
+
+def _bazaar_extensions_agent_precheck() -> dict:
+    return {
+        "bazaar": {
+            "info": {
+                "toolName": "beezshield_agent_action_precheck",
+                "title": "BeezShield Agent Action Precheck",
+                "description": (
+                    "Generic pre-execution policy check for agent tool calls, payments, "
+                    "contract calls, data purchases, and model calls. Returns Sentinel Reason "
+                    "envelope fields. Policy assistance only — not a security guarantee, "
+                    "partnership, or endorsement."
+                ),
+                "input": {
+                    "type": "http",
+                    "method": "POST",
+                    "bodyType": "json",
+                    "body": dict(_BAZAAR_AGENT_INPUT_EXAMPLE),
+                },
+                "output": {
+                    "type": "object",
+                    "example": dict(_BAZAAR_AGENT_OUTPUT_EXAMPLE),
+                },
+            },
+            "schema": {
+                "input": {
+                    "type": "object",
+                    "required": ["action_type", "target", "chain"],
+                    "properties": {
+                        "agent_id": {"type": "string"},
+                        "action_type": {
+                            "type": "string",
+                            "enum": [
+                                "tool_call",
+                                "payment",
+                                "contract_call",
+                                "data_purchase",
+                                "model_call",
+                            ],
+                        },
+                        "target": {"type": "string"},
+                        "chain": {"type": "string"},
+                        "amount_usdc": {"type": "number"},
+                        "metadata": {"type": "object"},
+                    },
+                },
+                "output": {
+                    "type": "object",
+                    "required": ["decision", "risk_score", "sentinel_reason"],
+                    "properties": {
+                        "decision": {
+                            "type": "string",
+                            "enum": ["allow", "review", "block"],
+                        },
+                        "risk_score": {"type": "number"},
+                        "sentinel_reason": {"type": "object"},
+                    },
+                },
+            },
+        }
+    }
+
+
+def build_x402_challenge_v2_bazaar_agent_precheck(lane: str = "basic") -> dict:
+    pricing = get_pricing_tiers()
+    selected_lane = lane if lane in {"basic", "executive", "premium", "priority"} else "basic"
+    pay_to = _treasury_pay_to()
+    amount_float = pricing[selected_lane]
+    return {
+        "x402Version": 2,
+        "error": X402_V1_DISCOVERY_ERROR,
+        "resource": {
+            "url": agent_action_precheck_resource_public_url(),
+            "type": "http",
+            "method": "POST",
+            "description": "BeezShield Agent Action Precheck",
+        },
+        "accepts": [build_accepts_v2_item(pay_to=pay_to, amount_float=amount_float)],
+        "extensions": _bazaar_extensions_agent_precheck(),
+    }
