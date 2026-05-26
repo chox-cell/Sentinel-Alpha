@@ -103,6 +103,21 @@
             text-align: center;
             background: rgba(255, 176, 0, 0.03);
         }
+        .preset-card {
+            text-align: left;
+            padding: 0.75rem 1rem;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-light);
+            border-radius: 6px;
+            color: #fff;
+            cursor: pointer;
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            line-height: 1.4;
+            width: 100%;
+        }
+        .preset-card:hover { border-color: var(--accent); }
+        .preset-card strong { display: block; color: var(--accent); font-size: 0.7rem; margin-bottom: 0.25rem; }
     </style>
 </head>
 <body>
@@ -143,20 +158,31 @@
             <div class="preview-layout">
                 <aside class="preview-panel">
                     <div class="presets-container" style="margin-bottom: 1.5rem; display: flex; flex-direction: column; gap: 0.5rem;">
-                        <label style="display: block; font-size: 0.65rem; font-weight: 700; text-transform: uppercase; color: var(--electric-blue, #60a5fa); font-family: var(--font-mono); margin-bottom: 0.25rem;">Preset Demos</label>
-                        <button type="button" class="btn btn-secondary btn-sm" onclick="loadPreset('api_credits')" style="font-family: var(--font-mono); font-size: 0.75rem; text-align: left; padding: 0.5rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-light); color: #fff; cursor: pointer; border-radius: 4px;">Buy API credits (Allow)</button>
-                        <button type="button" class="btn btn-secondary btn-sm" onclick="loadPreset('vendor_tool')" style="font-family: var(--font-mono); font-size: 0.75rem; text-align: left; padding: 0.5rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-light); color: #fff; cursor: pointer; border-radius: 4px;">Call vendor tool (Review)</button>
-                        <button type="button" class="btn btn-secondary btn-sm" onclick="loadPreset('smart_contract')" style="font-family: var(--font-mono); font-size: 0.75rem; text-align: left; padding: 0.5rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-light); color: #fff; cursor: pointer; border-radius: 4px;">Interact with smart contract (Block)</button>
+                        <label style="display: block; font-size: 0.65rem; font-weight: 700; text-transform: uppercase; color: var(--electric-blue, #60a5fa); font-family: var(--font-mono); margin-bottom: 0.25rem;">Example scenarios</label>
+                        <button type="button" class="preset-card" onclick="loadPreset('api_credits')"><strong>Agent wants to buy API credits</strong>data_purchase · $50 · expected review</button>
+                        <button type="button" class="preset-card" onclick="loadPreset('vendor_tool')"><strong>Agent wants to call vendor tool</strong>tool_call · sensitive export · expected review</button>
+                        <button type="button" class="preset-card" onclick="loadPreset('smart_contract')"><strong>Agent wants to interact with smart contract</strong>contract_call · Base · expected review</button>
                     </div>
 
                     <h2 class="mono text-xs text-amber mb-4" style="display:flex;align-items:center;gap:0.35rem;">
-                        <i data-lucide="sliders-horizontal" class="icon-xs" style="color:var(--accent);"></i> Action inputs
+                        <i data-lucide="user" class="icon-xs" style="color:var(--accent);"></i> Lead (optional)
                     </h2>
                     <form id="previewForm">
                         <div class="form-group">
-                            <label for="lead_email">YOUR EMAIL (OPTIONAL)</label>
-                            <input type="email" id="lead_email" name="lead_email" placeholder="e.g. operator@enterprise.com">
+                            <label for="lead_email">email (optional)</label>
+                            <input type="email" id="lead_email" name="lead_email" placeholder="operator@company.com">
                         </div>
+                        <div class="form-group">
+                            <label for="lead_company">project / company (optional)</label>
+                            <input type="text" id="lead_company" name="lead_company" placeholder="Acme Agent Ops">
+                        </div>
+                        <div class="form-group">
+                            <label for="lead_agent">agent / tool name (optional)</label>
+                            <input type="text" id="lead_agent" name="lead_agent" placeholder="treasury-bot-v1">
+                        </div>
+                        <h2 class="mono text-xs text-amber mb-4 mt-2" style="display:flex;align-items:center;gap:0.35rem;">
+                            <i data-lucide="sliders-horizontal" class="icon-xs" style="color:var(--accent);"></i> Action inputs
+                        </h2>
                         <div class="form-group">
                             <label for="action_type">action_type</label>
                             <select id="action_type" name="action_type">
@@ -176,10 +202,13 @@
                                 value="https://api.example.com/v1/agents/run">
                         </div>
                         <div class="form-group">
-                            <label for="chain">chain</label>
-                            <select id="chain" name="chain">
+                            <label for="chain_or_runtime">chain_or_runtime</label>
+                            <select id="chain_or_runtime" name="chain_or_runtime">
+                                <option value="web">web</option>
                                 <option value="base" selected>base</option>
                                 <option value="ethereum">ethereum</option>
+                                <option value="aws-lambda">aws-lambda</option>
+                                <option value="temporal">temporal</option>
                             </select>
                         </div>
                         <div class="form-group">
@@ -204,6 +233,19 @@
                     <div class="metric-row">
                         <span class="text-muted">risk_score</span>
                         <span id="out_risk_score" class="mono">28</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="text-muted">preview_only</span>
+                        <span id="out_preview_only" class="mono text-amber">true</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="text-muted">generated_at</span>
+                        <span id="out_generated_at" class="mono text-xs" style="word-break:break-all;">—</span>
+                    </div>
+
+                    <div class="mt-4">
+                        <span class="mono text-xs text-muted block mb-2">reason_codes</span>
+                        <div id="out_reason_codes"></div>
                     </div>
 
                     <div class="mt-4">
@@ -230,6 +272,7 @@
                         <span class="mono text-xs text-muted block mb-2">PREVIEW JSON</span>
                         <pre style="margin: 0; background: rgba(0,0,0,0.4); border: 1px solid var(--border-light); padding: 0.75rem; border-radius: 4px; overflow-x: auto;"><code id="previewJsonCode" class="mono text-xs text-amber" style="white-space: pre-wrap; word-break: break-all;"></code></pre>
                         <button type="button" class="btn btn-secondary btn-sm mt-2" onclick="copyText('previewJsonCode')" style="font-family:var(--font-mono); font-size:0.75rem; width:100%; margin-top:0.5rem; cursor:pointer;">Copy Preview JSON</button>
+                        <p id="copyPreviewStatus" class="text-xs text-muted mt-1" style="margin:0;min-height:1rem;"></p>
                     </div>
 
                     <div class="card mt-6" style="border: 1px solid rgba(255, 176, 0, 0.3); background: rgba(255, 176, 0, 0.02); padding: 1.5rem; border-radius: 8px; margin-top: 1.5rem;">
@@ -241,7 +284,7 @@
                             <pre style="margin: 0; background: rgba(0,0,0,0.5); border: 1px solid var(--border-light); padding: 0.75rem; border-radius: 4px; overflow-x: auto;"><code id="checkoutPacketCode" class="mono text-xs text-green" style="white-space: pre-wrap; word-break: break-all;"></code></pre>
                         </div>
                         <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-                            <button type="button" class="btn btn-primary btn-sm" onclick="copyText('checkoutPacketCode')" style="font-family:var(--font-mono); font-size:0.75rem; flex: 1; min-width: 150px; cursor:pointer;">Copy Checkout Packet</button>
+                            <button type="button" class="btn btn-primary btn-sm" onclick="copyCheckoutPacket()" style="font-family:var(--font-mono); font-size:0.75rem; flex: 1; min-width: 150px; cursor:pointer;">Copy Checkout Packet JSON</button>
                             <a href="pilot/trust-receipt.html" class="btn btn-outline btn-sm" style="font-family:var(--font-mono); font-size:0.75rem; flex: 1; min-width: 150px; text-decoration: none; text-align: center; line-height: 1.8; border: 1px solid var(--border-light); display: inline-block; box-sizing: border-box; background: transparent; color: #fff;">Go to Checkout page →</a>
                         </div>
                     </div>
@@ -254,6 +297,8 @@
                             <li><strong>Preview only</strong> — runs in your browser; not the paid API path.</li>
                             <li><strong>No wallet execution</strong> — BeezShield does not sign or broadcast transactions here.</li>
                             <li><strong>No transaction signing</strong> — this page never requests keys or wallet approval.</li>
+                            <li><strong>Not legal/regulatory approval</strong> — policy assistance only.</li>
+                            <li><strong>Not official partnership, integration, or endorsement</strong> with any vendor or ecosystem.</li>
                         </ul>
                     </div>
                 </section>
@@ -340,100 +385,134 @@
 
         const PRESETS = {
             api_credits: {
-                action_type: "api_call",
-                target: "https://api.openai.com/v1/usage",
-                chain: "base",
-                amount_usdc: "5 USDC",
-                context: '{"purpose":"charge credits"}'
+                action_type: "data_purchase",
+                target: "https://api.vendor.com/billing/credits",
+                chain_or_runtime: "web",
+                value_or_amount: "$50",
+                context: '{"intent":"buy_api_credits"}',
             },
             vendor_tool: {
                 action_type: "tool_call",
-                target: "serpapi_search_google",
-                chain: "base",
-                amount_usdc: "65 USDC",
-                context: '{"query":"admin operations"}'
+                target: "https://api.vendor.com/tools/export-customer-data",
+                chain_or_runtime: "web",
+                value_or_amount: "0",
+                context: '{"intent":"vendor_tool_export"}',
             },
             smart_contract: {
                 action_type: "contract_call",
-                target: "0x742d35Cc6634C0532925a3b844Bc454e4438f44e",
-                chain: "ethereum",
-                amount_usdc: "150 USDC",
-                context: '{"interact_flagged_reputation":true}'
-            }
+                target: "0x1111111111111111111111111111111111111111",
+                chain_or_runtime: "base",
+                value_or_amount: "25 USDC",
+                context: '{"intent":"contract_interaction"}',
+            },
         };
+
+        let lastCheckoutPacket = null;
 
         function loadPreset(key) {
             const p = PRESETS[key];
             if (!p) return;
             document.getElementById("action_type").value = p.action_type;
             document.getElementById("target").value = p.target;
-            document.getElementById("chain").value = p.chain;
-            document.getElementById("amount_usdc").value = p.amount_usdc;
+            document.getElementById("chain_or_runtime").value = p.chain_or_runtime;
+            document.getElementById("amount_usdc").value = p.value_or_amount;
             document.getElementById("context").value = p.context;
             runPreview();
         }
 
-        function copyText(id) {
+        function copyText(id, statusId) {
             const el = document.getElementById(id);
-            navigator.clipboard.writeText(el.textContent).then(() => {
-                alert("Copied to clipboard!");
-            }).catch(() => {
-                // Fallback
-                const selection = window.getSelection();
-                const range = document.createRange();
-                range.selectNodeContents(el);
-                selection.removeAllRanges();
-                selection.addRange(range);
-                document.execCommand("copy");
-                alert("Copied to clipboard!");
-            });
+            const text = el.textContent;
+            const done = () => {
+                if (statusId) {
+                    const s = document.getElementById(statusId);
+                    if (s) s.textContent = "Copied to clipboard.";
+                }
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(el, done));
+            } else {
+                fallbackCopy(el, done);
+            }
         }
 
-        function evaluatePreview({ action_type, target, chain, amount_usdc, context }) {
+        function fallbackCopy(el, cb) {
+            const range = document.createRange();
+            range.selectNodeContents(el);
+            const sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(range);
+            document.execCommand("copy");
+            if (cb) cb();
+        }
+
+        function copyCheckoutPacket() {
+            if (!lastCheckoutPacket) runPreview();
+            const text = JSON.stringify(lastCheckoutPacket, null, 2);
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text);
+            }
+            try {
+                sessionStorage.setItem("beezshield_checkout_packet", text);
+            } catch (_) { /* ignore */ }
+        }
+
+        function evaluatePreview({ action_type, target, chain_or_runtime, value_or_amount, context }) {
             const targetClean = (target || "").trim();
-            const reasonCodes = [];
-            let checked = ["action_type", "chain", "target_present"];
+            const reasonCodes = ["base_action_risk"];
+            let checked = ["action_type", "chain_or_runtime", "target_present"];
             const notChecked = [
                 "execution_quality",
                 "post_execution_profitability",
                 "vendor_internal_behavior",
                 "live_contract_risk_engine",
                 "legal_or_regulatory_approval",
+                "official_partnership_or_integration",
             ];
 
             let riskScore = BASE_SCORE[action_type] ?? 30;
 
             if (action_type === "contract_call" && ETH_RE.test(targetClean)) {
-                riskScore = 52;
-                reasonCodes.push("contract_surface_preview");
-                checked = [...checked, "target_format", "contract_surface_heuristic"];
-                notChecked.push("full_contract_risk_engine");
+                riskScore = Math.max(riskScore, 52);
+                reasonCodes.push("contract_like_target", "contract_surface_preview");
+                checked.push("target_format", "contract_surface_heuristic");
             } else {
                 if (targetClean.length < 8) {
                     riskScore += 12;
-                    reasonCodes.push("target_too_short");
+                    reasonCodes.push("target_missing_or_malformed");
                 }
-                if (action_type === "payment" || action_type === "asset_transfer") {
-                    reasonCodes.push("funds_or_asset_movement");
-                }
-                if (["api_call", "data_purchase", "workflow_execution"].includes(action_type)) {
-                    reasonCodes.push("external_spend_surface");
+                if (action_type === "api_call" && !_URL_RE.test(targetClean)) {
+                    riskScore += 10;
+                    reasonCodes.push("target_missing_or_malformed");
                 }
             }
 
-            const contextObj = parseContext(context);
-            if (contextObj.interact_flagged_reputation || JSON.stringify(contextObj).includes("flagged") || targetClean.toLowerCase().includes("flagged") || targetClean === "0x742d35Cc6634C0532925a3b844Bc454e4438f44e") {
-                riskScore = Math.max(riskScore, 85);
-                reasonCodes.push("flagged_entity_match");
-                if (!checked.includes("blacklist_database_lookup")) {
-                    checked.push("blacklist_database_lookup");
-                }
+            if (action_type === "payment" || action_type === "asset_transfer") {
+                reasonCodes.push("funds_or_asset_movement");
+            }
+            if (["api_call", "data_purchase", "workflow_execution"].includes(action_type)) {
+                riskScore += 6;
+                reasonCodes.push("external_vendor_api_risk");
+                checked.push("external_vendor_surface");
+            }
+            if (["data_purchase", "workflow_execution"].includes(action_type)) {
+                riskScore += 5;
+                reasonCodes.push("workflow_data_sensitivity");
+            }
+            const targetLow = targetClean.toLowerCase();
+            if (action_type === "tool_call" && (targetLow.includes("export") || targetLow.includes("customer-data"))) {
+                riskScore += 12;
+                reasonCodes.push("sensitive_tool_surface");
             }
 
-            const amountValue = parseAmountValue(amount_usdc);
+            const amountValue = parseAmountValue(value_or_amount);
             if (amountValue !== null) {
-                checked.push("value_amount_present");
-                if (amountValue > 50) {
+                checked.push("value_or_amount_present");
+                reasonCodes.push("value_amount_risk");
+                if (amountValue > 100) {
+                    riskScore = Math.min(100, riskScore + 25);
+                    reasonCodes.push("high_value_amount");
+                } else if (amountValue > 50) {
                     riskScore = Math.min(100, riskScore + 15);
                     reasonCodes.push("high_value_amount");
                 } else if (amountValue > 10) {
@@ -459,28 +538,36 @@
             if (reasonCodes.includes("funds_or_asset_movement")) {
                 why.push("Payment and asset-transfer actions move value — buyers often want a Trust Receipt before treasury spend.");
             }
-            if (reasonCodes.includes("contract_surface_preview")) {
-                why.push("Contract and onchain targets need deeper checks on the paid API path.");
+            if (reasonCodes.includes("contract_like_target") || reasonCodes.includes("contract_surface_preview")) {
+                why.push("Contract and onchain targets need deeper checks on the paid precheck API path.");
             }
-            if (reasonCodes.includes("external_spend_surface")) {
+            if (reasonCodes.includes("external_vendor_api_risk")) {
                 why.push("API, data, and workflow actions can trigger spend or sensitive access — set operator guardrails.");
             }
             if (reasonCodes.includes("high_value_amount")) {
                 why.push("Large stated amounts increase operational and compliance review burden.");
             }
-            if (reasonCodes.includes("flagged_entity_match")) {
-                why.push("Flagged entity or reputation blacklist trigger — recommend immediate block.");
+            if (reasonCodes.includes("sensitive_tool_surface")) {
+                why.push("Vendor tool paths that export customer data usually need human review before execution.");
             }
 
+            const generatedAt = new Date().toISOString();
+            const reasonSorted = [...new Set(reasonCodes)].sort();
+
             return {
+                preview_only: true,
+                generated_at: generatedAt,
                 decision,
                 risk_score: riskScore,
+                reason_codes: reasonSorted,
                 why_it_matters: why,
-                checked,
-                not_checked: notChecked,
+                checked: [...new Set(checked)],
+                not_checked: [...new Set(notChecked)],
                 recommended_next_step: "Request $50 Trust Receipt Pilot",
             };
         }
+
+        const _URL_RE = /^https?:\/\//i;
 
         function renderChips(container, items) {
             container.innerHTML = items
@@ -495,7 +582,10 @@
             decEl.className = "decision-pill decision-" + result.decision;
 
             document.getElementById("out_risk_score").textContent = String(result.risk_score);
+            document.getElementById("out_preview_only").textContent = String(result.preview_only);
+            document.getElementById("out_generated_at").textContent = result.generated_at;
 
+            renderChips(document.getElementById("out_reason_codes"), result.reason_codes);
             const whyUl = document.getElementById("out_why");
             whyUl.innerHTML = result.why_it_matters.map((w) => `<li>${w}</li>`).join("");
 
@@ -504,60 +594,103 @@
             document.getElementById("out_next_step").textContent = result.recommended_next_step;
         }
 
+        function collectInputs() {
+            return {
+                lead_email: (document.getElementById("lead_email").value || "").trim(),
+                lead_company: (document.getElementById("lead_company").value || "").trim(),
+                lead_agent: (document.getElementById("lead_agent").value || "").trim(),
+                action_type: document.getElementById("action_type").value,
+                target: document.getElementById("target").value,
+                chain_or_runtime: document.getElementById("chain_or_runtime").value,
+                value_or_amount: document.getElementById("amount_usdc").value,
+                context: document.getElementById("context").value,
+            };
+        }
+
         function runPreview(event) {
             if (event) event.preventDefault();
-            const amountRaw = document.getElementById("amount_usdc").value;
+            const inputs = collectInputs();
+            const amountRaw = inputs.value_or_amount;
             const amount = amountRaw === "" ? null : amountRaw;
-            const contextRaw = document.getElementById("context").value;
-            const action_type = document.getElementById("action_type").value;
-            const target = document.getElementById("target").value;
-            const chain = document.getElementById("chain").value;
-            const email = document.getElementById("lead_email").value || "";
 
             const result = evaluatePreview({
-                action_type,
-                target,
-                chain,
-                amount_usdc: amount,
-                context: contextRaw
+                action_type: inputs.action_type,
+                target: inputs.target,
+                chain_or_runtime: inputs.chain_or_runtime,
+                value_or_amount: amount,
+                context: inputs.context,
             });
             renderResult(result);
 
-            // Generate Preview JSON
             const previewObj = {
-                action_type,
-                target,
-                chain,
-                amount_stated: amountRaw,
-                context_raw: contextRaw,
-                sentinel_decision: result.decision,
+                preview_only: true,
+                generated_at: result.generated_at,
+                decision: result.decision,
                 risk_score: result.risk_score,
+                reason_codes: result.reason_codes,
                 why_it_matters: result.why_it_matters,
-                checked_heuristics: result.checked,
-                not_checked_boundaries: result.not_checked,
-                timestamp: new Date().toISOString()
+                checked: result.checked,
+                not_checked: result.not_checked,
+                recommended_next_step: result.recommended_next_step,
+                inputs: {
+                    lead_email: inputs.lead_email || null,
+                    lead_company: inputs.lead_company || null,
+                    lead_agent: inputs.lead_agent || null,
+                    action_type: inputs.action_type,
+                    target: inputs.target,
+                    chain_or_runtime: inputs.chain_or_runtime,
+                    value_or_amount: amountRaw || null,
+                    context: parseContext(inputs.context),
+                },
+                disclaimers: [
+                    "Browser preview only — not the paid POST /agent-actions/precheck API.",
+                    "Not a security guarantee.",
+                    "Not execution-quality proof.",
+                    "No wallet execution or transaction signing.",
+                ],
             };
             document.getElementById("previewJsonCode").textContent = JSON.stringify(previewObj, null, 2);
 
-            // Generate deterministic mock hash/ref
-            const mockRef = "ref_p_" + (action_type + target + chain).split('').reduce((a,b)=>{a=((a<<5)-a)+b.charCodeAt(0);return a&a},0).toString(16).slice(-8);
+            const previewRef =
+                "ref_p_" +
+                (inputs.action_type + inputs.target + inputs.chain_or_runtime)
+                    .split("")
+                    .reduce((a, b) => {
+                        a = (a << 5) - a + b.charCodeAt(0);
+                        return a & a;
+                    }, 0)
+                    .toString(16)
+                    .slice(-8);
 
-            // Generate Prefilled Checkout Packet
-            const checkoutPacketObj = {
+            lastCheckoutPacket = {
                 checkout_version: "trust-receipt-checkout-v0",
-                selected_tier: "$50 Operator Pilot",
+                selected_tier: "50",
+                selected_tier_label: "$50 Operator Pilot",
                 payment_rail: "USDC on Base",
                 manual_verification_required: true,
-                lead_email_optional: email,
-                preview_ref: mockRef,
-                action_summary: `Agent wants to perform ${action_type} on target: ${target}`,
+                not_escrow: true,
+                not_automated_fulfillment: true,
+                lead: {
+                    email_optional: inputs.lead_email || null,
+                    project_company_optional: inputs.lead_company || null,
+                    agent_tool_name_optional: inputs.lead_agent || null,
+                },
+                preview_ref: previewRef,
+                action_preview: previewObj,
+                proposed_action_summary: `Agent ${inputs.action_type} → ${inputs.target}`,
                 claim_boundaries: [
-                    "Preview only. No wallet execution or transaction signing was performed.",
+                    "Preview only — no wallet execution or transaction signing.",
                     "Not a security guarantee.",
-                    "Not execution-quality proof."
-                ]
+                    "Not execution-quality proof.",
+                    "Not legal/regulatory approval.",
+                    "Not official partnership, integration, or endorsement.",
+                ],
             };
-            document.getElementById("checkoutPacketCode").textContent = JSON.stringify(checkoutPacketObj, null, 2);
+            const packetText = JSON.stringify(lastCheckoutPacket, null, 2);
+            document.getElementById("checkoutPacketCode").textContent = packetText;
+            try {
+                sessionStorage.setItem("beezshield_checkout_packet", packetText);
+            } catch (_) { /* ignore */ }
         }
 
         document.addEventListener("DOMContentLoaded", () => {

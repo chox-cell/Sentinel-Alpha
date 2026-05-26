@@ -10,6 +10,7 @@
 
 | Step | Buyer action | BeezShield action |
 | --- | --- | --- |
+| 0 | (Optional) Run **check.html** preview → copy **Checkout Packet JSON** | No backend submission; lead funnel only |
 | 1 | Choose tier: **$25** Draft Review · **$50** Operator Pilot · **$250** Integration Sprint | Display tier amount in USDC |
 | 2 | Send **USDC on Base** only to **manual pilot payment address** (public x402 treasury) | **No** escrow; **no** auto-capture |
 | 3 | Submit intake: contact, `payment_tx_hash`, redacted `proposed_action_summary`, `chain`, optional `result_ref_optional`, `notes` | Store intake; **do not** mint receipt yet |

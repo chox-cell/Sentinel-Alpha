@@ -46,7 +46,7 @@
                     <a href="#payForPilot" onclick="selectTierAndScroll('50')" class="btn btn-primary">Request $50 Trust Receipt Pilot</a>
                 </div>
                 <p class="text-xs text-muted mt-4 max-w-xl mx-auto" style="line-height:1.6;">
-                    <strong>Checkout v0:</strong> choose tier → pay USDC on Base → submit tx hash + intake. BeezShield <strong>manually verifies</strong> payment before delivery — <strong>not</strong> escrow and <strong>not</strong> automated fulfillment.
+                    <strong>Checkout v0:</strong> run the free preview on <a href="../check.html" style="color:var(--accent);">check.html</a>, copy your <strong>Checkout Packet JSON</strong>, then pay USDC on Base and submit tx hash + intake. BeezShield <strong>manually verifies</strong> payment before delivery — <strong>not</strong> escrow and <strong>not</strong> automated fulfillment.
                     Not a security guarantee, execution-quality proof, or official AgentKit / x402 / Coinbase endorsement.
                 </p>
             </div>
@@ -281,10 +281,38 @@
             "250": { amount: "250 USDC", name: "Integration Sprint" }
         };
 
+        function applyCheckoutPacketFromPreview() {
+            try {
+                const raw = sessionStorage.getItem("beezshield_checkout_packet");
+                if (!raw) return;
+                const packet = JSON.parse(raw);
+                if (packet.lead && packet.lead.email_optional) {
+                    document.getElementById("email").value = packet.lead.email_optional;
+                }
+                if (packet.proposed_action_summary) {
+                    document.getElementById("proposedAction").value = packet.proposed_action_summary;
+                }
+                if (packet.action_preview && packet.action_preview.inputs) {
+                    const inp = packet.action_preview.inputs;
+                    if (inp.chain_or_runtime) {
+                        document.getElementById("chain").value = inp.chain_or_runtime;
+                    }
+                }
+                if (packet.selected_tier) {
+                    document.getElementById("pilotTier").value = String(packet.selected_tier);
+                }
+                const notesEl = document.getElementById("notes");
+                if (notesEl) {
+                    notesEl.value = "Prefilled from check.html preview.\n\n" + raw.slice(0, 4000);
+                }
+            } catch (_) { /* ignore malformed packet */ }
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
             if (window.lucide) {
                 lucide.createIcons();
             }
+            applyCheckoutPacketFromPreview();
             updateCheckoutPreview();
         });
 

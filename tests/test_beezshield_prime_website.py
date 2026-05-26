@@ -18,7 +18,8 @@ def test_beezshield_prime_website():
     # Required copy
     assert "Check one agent action before it spends, calls a tool, or touches an asset" in text_content
     assert "Pre-execution decision engine for agents" in text_content
-    assert "Agents now shop, call APIs, buy data, create checkouts, trigger payments, and execute workflows" in text_content
+    assert "allow/review/block decision support" in text_content
+    assert "Agentic commerce checkout" in text_content
     assert "api.beezshield.com" in html_content
     assert "8004scan.io/agents/base/45967" in html_content
     assert "x402" in text_content

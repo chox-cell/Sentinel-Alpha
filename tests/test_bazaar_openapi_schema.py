@@ -30,3 +30,13 @@ def test_bazaar_openapi_lists_v2_resources():
     assert precheck["operationId"] == "agent_action_precheck"
     px = precheck.get("x-payment-info") or {}
     assert px.get("price") == {"amount": "0.02", "currency": "USDC"}
+    schema = (
+        precheck.get("requestBody", {})
+        .get("content", {})
+        .get("application/json", {})
+        .get("schema", {})
+    )
+    action_enum = set(schema.get("properties", {}).get("action_type", {}).get("enum", []))
+    assert "api_call" in action_enum
+    assert "workflow_execution" in action_enum
+    assert "asset_transfer" in action_enum

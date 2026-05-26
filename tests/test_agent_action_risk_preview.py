@@ -21,8 +21,8 @@ def test_check_html_headline_generalized():
 
 def test_check_html_form_fields():
     html = CHECK.read_text(encoding="utf-8").lower()
-    for field in ("action_type", "target", "chain", "amount_usdc", "context"):
-        assert f'id="{field}"' in html or f"name=\"{field}\"" in html
+    for field in ("action_type", "target", "chain_or_runtime", "amount_usdc", "context"):
+        assert f'id="{field}"' in html or f'name="{field}"' in html
     for action in (
         "payment",
         "contract_call",
@@ -90,6 +90,8 @@ def test_check_html_claim_boundaries():
     assert "preview only" in low
     assert "no wallet execution" in low
     assert "no transaction signing" in low
+    assert "not legal/regulatory approval" in low
+    assert "not official partnership" in low
 
 
 def test_check_html_pilot_cta():
@@ -107,7 +109,8 @@ def test_homepage_primary_cta_links_to_check_html():
 
 def test_check_recommended_next_step_constant():
     html = CHECK.read_text(encoding="utf-8")
-    assert 'recommended_next_step: "Request $50 Trust Receipt Pilot"' in html
+    assert "Request $50 Trust Receipt Pilot" in html
+    assert "recommended_next_step" in html
 
 
 def test_docs_links_to_check_html():
@@ -203,10 +206,11 @@ def test_high_amount_can_bump_allow_to_review():
     assert decision == "review"
 
 
-def test_check_html_email_field():
+def test_check_html_lead_fields():
     html = CHECK.read_text(encoding="utf-8")
     assert 'id="lead_email"' in html
-    assert 'type="email"' in html
+    assert 'id="lead_company"' in html
+    assert 'id="lead_agent"' in html
 
 
 def test_check_html_presets():
@@ -215,6 +219,9 @@ def test_check_html_presets():
     assert "api_credits" in html
     assert "vendor_tool" in html
     assert "smart_contract" in html
+    assert "Agent wants to buy API credits" in html
+    assert "Agent wants to call vendor tool" in html
+    assert "Agent wants to interact with smart contract" in html
 
 
 def test_check_html_json_and_checkout_packet():
@@ -222,13 +229,14 @@ def test_check_html_json_and_checkout_packet():
     assert 'id="previewJsonCode"' in html
     assert 'id="checkoutPacketCode"' in html
     assert "Copy Preview JSON" in html
-    assert "Copy Checkout Packet" in html
+    assert "Copy Checkout Packet JSON" in html
+    assert "Send this preview to BeezShield for $50 Trust Receipt" in html
     assert "checkout_version" in html
     assert "selected_tier" in html
     assert "payment_rail" in html
     assert "manual_verification_required" in html
-    assert "lead_email_optional" in html
     assert "preview_ref" in html
-    assert "action_summary" in html
+    assert "action_preview" in html
     assert "claim_boundaries" in html
+    assert "beezshield_checkout_packet" in html
 

@@ -6,14 +6,23 @@
 
 ---
 
-## 0) Checkout v0 (semi-automated)
+## 0) Lead funnel (preview → pilot)
+
+| Step | Surface | Notes |
+| --- | --- | --- |
+| 1 | **Free preview** — https://beezshield.com/check.html | Browser-only; copy Preview JSON + Checkout Packet JSON |
+| 2 | **Paid precheck API** — `POST /agent-actions/precheck` | x402-gated; deterministic v0 (separate from preview) |
+| 3 | **Trust Receipt Pilot** — https://beezshield.com/pilot/trust-receipt.html | $50 default; manual USDC verify; not escrow |
+
+## 0b) Checkout v0 (semi-automated)
 
 **Pay for Pilot** on the website (`#payForPilot`):
 
-1. Choose tier (**$25** / **$50** / **$250**).
-2. Send **USDC on Base** to the **manual pilot payment address** (`0x3cf9C2E55485fF8DAFfb59c84a0fa7c03bDbAeaf` — public x402 treasury).
-3. Submit contact + **`payment_tx_hash`** + redacted action intake (copy checkout JSON).
-4. BeezShield **manually verifies** payment → delivers JSON + Markdown receipt.
+1. Run preview on **check.html** → copy **Checkout Packet JSON** (optional: stored in browser for pilot page).
+2. Choose tier (**$25** / **$50** / **$250**).
+3. Send **USDC on Base** to the **manual pilot payment address** (`0x3cf9C2E55485fF8DAFfb59c84a0fa7c03bDbAeaf` — public x402 treasury).
+4. Submit contact + **`payment_tx_hash`** + redacted action intake (paste checkout JSON).
+5. BeezShield **manually verifies** payment → delivers JSON + Markdown receipt.
 
 **Not included:** Stripe, escrow, smart-contract checkout, automated fulfillment, or revenue claims before tx confirmation. See `TRUST_RECEIPT_CHECKOUT_V0.md`.
 
