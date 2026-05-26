@@ -191,6 +191,8 @@ def test_agent_precheck_v2_unpaid_has_payment_required_and_bazaar(monkeypatch):
         assert payload["resource"]["method"] == "POST"
         bazaar = payload["extensions"]["bazaar"]
         assert bazaar["info"]["toolName"] == "beezshield_agent_action_precheck"
+        assert bazaar["info"]["provider"] == "BeezShield"
+        assert bazaar["info"]["logo"].endswith("/brand/beezshield-logo.svg")
         assert bazaar["info"]["input"]["method"] == "POST"
         assert bazaar["schema"]["input"]["required"] == ["action_type", "target"]
         a0 = payload["accepts"][0]

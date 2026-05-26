@@ -35,6 +35,26 @@ def _treasury_pay_to() -> str:
     )
 
 
+_BAZAAR_PUBLIC_SITE = "https://beezshield.com"
+
+
+def bazaar_brand_metadata() -> dict:
+    """Non-breaking provider branding for Bazaar / Agentic.Market indexers."""
+    return {
+        "provider": "BeezShield",
+        "homepage": _BAZAAR_PUBLIC_SITE,
+        "docs": f"{_BAZAAR_PUBLIC_SITE}/docs.html",
+        "logo": f"{_BAZAAR_PUBLIC_SITE}/brand/beezshield-logo.svg",
+        "support": "https://github.com/chox-cell/Sentinel-Alpha/issues",
+    }
+
+
+def _merge_bazaar_info(info: dict) -> dict:
+    merged = dict(bazaar_brand_metadata())
+    merged.update(info)
+    return merged
+
+
 _BAZAAR_INPUT_EXAMPLE = {
     "contract_address": "0x1111111111111111111111111111111111111111",
     "chain": "base",
@@ -50,7 +70,8 @@ _BAZAAR_OUTPUT_EXAMPLE = {
 def _bazaar_extensions() -> dict:
     return {
         "bazaar": {
-            "info": {
+            "info": _merge_bazaar_info(
+                {
                 "toolName": "beezshield_risk_score",
                 "title": "BeezShield Sentinel Alpha Risk Score",
                 "description": (
@@ -69,7 +90,8 @@ def _bazaar_extensions() -> dict:
                     "type": "object",
                     "example": dict(_BAZAAR_OUTPUT_EXAMPLE),
                 },
-            },
+                }
+            ),
             "schema": {
                 "input": {
                     "type": "object",
@@ -181,7 +203,8 @@ def agent_action_precheck_resource_public_url() -> str:
 def _bazaar_extensions_agent_precheck() -> dict:
     return {
         "bazaar": {
-            "info": {
+            "info": _merge_bazaar_info(
+                {
                 "toolName": "beezshield_agent_action_precheck",
                 "title": "BeezShield Agent Action Precheck",
                 "description": (
@@ -199,7 +222,8 @@ def _bazaar_extensions_agent_precheck() -> dict:
                     "type": "object",
                     "example": dict(_BAZAAR_AGENT_OUTPUT_EXAMPLE),
                 },
-            },
+                }
+            ),
             "schema": {
                 "input": {
                     "type": "object",

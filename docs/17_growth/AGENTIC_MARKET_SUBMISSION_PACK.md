@@ -7,6 +7,7 @@
 | Field | Value |
 | --- | --- |
 | **Status** | **validator_passed_not_listed** (validator pass on production v2; search **0 results**; not listed) |
+| **listing_url** | **null** until https://agentic.market/?q=beezshield shows BeezShield |
 | **Bazaar v2 endpoint** | https://api.beezshield.com/contracts/risk-score-v2 |
 | **Target** | [Agentic.Market](https://agentic.market) |
 | **Submission owner** | Chox |
@@ -32,6 +33,16 @@
 | `rejected_needs_fix` | Validation failed or not deployed | Superseded (pre-`62c0b1f`) |
 
 **Rules:** Never use `listed_verified` without a verified listing URL. No fake listing claim. x402scan remains **registered** (directory only) independent of Agentic.Market state.
+
+### Possible indexing blockers (`validator_passed_not_listed`)
+
+| Blocker | Action |
+| --- | --- |
+| First paid verify+settle on v2 resource | Run production x402 verify+settle when treasury ready; capture receipt |
+| Indexer delay | Re-check search weekly; do not upgrade status without URL |
+| Metadata not consumed | Bazaar `extensions.bazaar.info` includes `provider`, `homepage`, `docs`, `logo`, `support` URLs (see `services/x402/bazaar_v2.py`) |
+
+See also: `docs/17_growth/MARKETPLACE_DIRECTORY_STATUS.md`
 
 ## One-liner
 

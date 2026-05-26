@@ -1,0 +1,23 @@
+{
+  "name": "BeezShield",
+  "short_name": "BeezShield",
+  "description": "Pre-execution decision support for autonomous agent actions.",
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#FFB000",
+  "background_color": "#050505",
+  "icons": [
+    {
+      "src": "brand/beezshield-logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -470,6 +470,15 @@ Maintainer signal on x402 ecosystem page PR (ecosystem page sunset; PR closed; c
 - security_guarantee_claim: false
 - listing_success_claim: false
 - notes: Do not use `listed_verified` without public listing URL; trigger Bazaar indexing via first paid verify+settle when ready
+- possible_indexing_blockers:
+  - first_paid_verify_settle_on_v2_resource
+  - bazaar_indexer_delay_unknown_timing
+  - extensions_bazaar_info_metadata_may_need_indexer_support
+- brand_metadata_urls:
+  - logo: https://beezshield.com/brand/beezshield-logo.svg
+  - homepage: https://beezshield.com
+  - docs: https://beezshield.com/docs.html
+- outreach_copy: docs/17_growth/COMMUNITY_OUTREACH_COPY_BLOCKS.md (block #5)
 
 ## Agentic.Market — Bazaar v2 production verify (b57330a, 2026-05-19)
 

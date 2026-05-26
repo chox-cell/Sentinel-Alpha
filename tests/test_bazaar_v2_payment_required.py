@@ -77,6 +77,9 @@ def test_v2_bazaar_info_http_discovery_shape(monkeypatch):
     assert inp["body"]["chain"] == "base"
     assert info["output"]["type"] == "object"
     assert info["output"]["example"]["risk_score"] == 42
+    assert info["provider"] == "BeezShield"
+    assert info["logo"].endswith("/brand/beezshield-logo.svg")
+    assert info["homepage"] == "https://beezshield.com"
 
 
 def test_v2_bazaar_output_schema_required_fields(monkeypatch):

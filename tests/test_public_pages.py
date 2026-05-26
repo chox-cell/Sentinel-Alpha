@@ -116,9 +116,10 @@ def test_logo_count_patterns():
     footer_logos = re.findall(r'beezshield-logo\.svg', footer_match.group(0))
     assert len(footer_logos) == 1
     
-    # Assert at most one icon in proof sections (not header/footer)
+    # Head metadata (og/twitter) may reference the same logo URL; cap visible duplicates
     total_logos = re.findall(r'beezshield-logo\.svg', index_html)
-    assert len(total_logos) == 2
+    assert len(total_logos) <= 6
+    assert len(total_logos) >= 2
 
     # Assert exactly one logo in header, one in footer, and 2 total for all subpages
     for page in PAGES:
@@ -333,6 +334,7 @@ def test_homepage_organization_json_ld():
             if data.get("@type") == "Organization":
                 assert data.get("name") == "BeezShield"
                 assert data.get("url") == "https://beezshield.com"
+                assert data.get("logo") == "https://beezshield.com/brand/beezshield-logo.svg"
                 assert data.get("description") == "Machine Trust Infrastructure for autonomous agent actions."
                 assert "https://github.com/chox-cell/Sentinel-Alpha" in data.get("sameAs", [])
                 assert "https://www.npmjs.com/package/@beezshield/sentinel" in data.get("sameAs", [])
