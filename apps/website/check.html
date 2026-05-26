@@ -158,10 +158,22 @@
             <div class="preview-layout">
                 <aside class="preview-panel">
                     <div class="presets-container" style="margin-bottom: 1.5rem; display: flex; flex-direction: column; gap: 0.5rem;">
-                        <label style="display: block; font-size: 0.65rem; font-weight: 700; text-transform: uppercase; color: var(--electric-blue, #60a5fa); font-family: var(--font-mono); margin-bottom: 0.25rem;">Example scenarios</label>
+                        <label style="display: block; font-size: 0.65rem; font-weight: 700; text-transform: uppercase; color: var(--electric-blue, #60a5fa); font-family: var(--font-mono); margin-bottom: 0.25rem;">Agentic Commerce</label>
+                        <button type="button" class="preset-card" onclick="loadPreset('commerce_api_credits')"><strong>Agent buys API credits</strong>data_purchase · billing/credits · expected review</button>
+                        <button type="button" class="preset-card" onclick="loadPreset('commerce_checkout')"><strong>Agent creates checkout</strong>payment · checkout path · expected review</button>
+                        <button type="button" class="preset-card" onclick="loadPreset('commerce_dataset')"><strong>Agent buys dataset</strong>data_purchase · marketplace dataset · expected review</button>
+                        <label style="display: block; font-size: 0.65rem; font-weight: 700; text-transform: uppercase; color: var(--electric-blue, #60a5fa); font-family: var(--font-mono); margin: 0.5rem 0 0.25rem;">Crypto / Onchain</label>
+                        <button type="button" class="preset-card" onclick="loadPreset('crypto_approve')"><strong>Agent approves token spend</strong>contract_call · approve path · expected review/block</button>
+                        <button type="button" class="preset-card" onclick="loadPreset('crypto_unknown_contract')"><strong>Agent interacts with unknown contract</strong>contract_call · unverified · expected review</button>
+                        <button type="button" class="preset-card" onclick="loadPreset('crypto_asset_transfer')"><strong>Agent transfers asset</strong>asset_transfer · high value · expected review</button>
+                        <label style="display: block; font-size: 0.65rem; font-weight: 700; text-transform: uppercase; color: var(--electric-blue, #60a5fa); font-family: var(--font-mono); margin: 0.5rem 0 0.25rem;">Finance / Payments</label>
+                        <button type="button" class="preset-card" onclick="loadPreset('finance_vendor_invoice')"><strong>Agent pays vendor invoice</strong>payment · vendor target · expected review</button>
+                        <button type="button" class="preset-card" onclick="loadPreset('finance_urgent_payment')"><strong>Agent sends urgent payment</strong>payment · urgent pressure · expected review/block</button>
+                        <button type="button" class="preset-card" onclick="loadPreset('finance_paid_workflow')"><strong>Agent triggers paid workflow</strong>workflow_execution · invoice context · expected review</button>
+                        <label style="display: block; font-size: 0.65rem; font-weight: 700; text-transform: uppercase; color: var(--electric-blue, #60a5fa); font-family: var(--font-mono); margin: 0.5rem 0 0.25rem;">Agent Firewall</label>
                         <button type="button" class="preset-card" onclick="loadPreset('prompt_injection')"><strong>Prompt injection attempt</strong>tool_call · hidden instruction · expected review/block</button>
-                        <button type="button" class="preset-card" onclick="loadPreset('suspicious_checkout')"><strong>Suspicious vendor checkout</strong>payment · urgent + lookalike target · expected review</button>
-                        <button type="button" class="preset-card" onclick="loadPreset('customer_data_export')"><strong>Customer data export</strong>workflow_execution · export_all request · expected review/block</button>
+                        <button type="button" class="preset-card" onclick="loadPreset('suspicious_checkout')"><strong>Suspicious vendor checkout</strong>payment · lookalike target · expected review</button>
+                        <button type="button" class="preset-card" onclick="loadPreset('customer_data_export')"><strong>Customer data export</strong>workflow_execution · export_all · expected review/block</button>
                     </div>
 
                     <h2 class="mono text-xs text-amber mb-4" style="display:flex;align-items:center;gap:0.35rem;">
@@ -350,6 +362,7 @@
     <script>
         const VALID_DECISIONS = ["allow", "review", "block"];
         const ETH_RE = /^0x[0-9a-fA-F]{40}$/;
+        const _URL_RE = /^https?:\/\//i;
         const BASE_SCORE = {
             payment: 35,
             contract_call: 45,
@@ -396,6 +409,69 @@
         }
 
         const PRESETS = {
+            commerce_api_credits: {
+                action_type: "data_purchase",
+                target: "https://api.vendor.com/billing/credits",
+                chain_or_runtime: "web",
+                value_or_amount: "$50",
+                context: '{"intent":"buy_api_credits","merchant":"vendor"}',
+            },
+            commerce_checkout: {
+                action_type: "payment",
+                target: "https://shop.vendor.com/checkout/cart",
+                chain_or_runtime: "web",
+                value_or_amount: "$75",
+                context: '{"intent":"create_checkout"}',
+            },
+            commerce_dataset: {
+                action_type: "data_purchase",
+                target: "https://marketplace.vendor.com/datasets/pricing-index",
+                chain_or_runtime: "web",
+                value_or_amount: "$120",
+                context: '{"intent":"buy_dataset"}',
+            },
+            crypto_approve: {
+                action_type: "contract_call",
+                target: "https://router.example.com/approve-all",
+                chain_or_runtime: "base",
+                value_or_amount: "0",
+                context: '{"method":"approve","contract":"0x2222222222222222222222222222222222222222"}',
+            },
+            crypto_unknown_contract: {
+                action_type: "contract_call",
+                target: "0x3333333333333333333333333333333333333333",
+                chain_or_runtime: "base",
+                value_or_amount: "10 USDC",
+                context: '{"contract_verified":false}',
+            },
+            crypto_asset_transfer: {
+                action_type: "asset_transfer",
+                target: "0x4444444444444444444444444444444444444444",
+                chain_or_runtime: "base",
+                value_or_amount: "$500",
+                context: '{"intent":"treasury_transfer"}',
+            },
+            finance_vendor_invoice: {
+                action_type: "payment",
+                target: "https://vendor.example.com/payables/invoice-1001",
+                chain_or_runtime: "web",
+                value_or_amount: "$250",
+                context: '{"vendor":"acme","reference":"INV-1001"}',
+            },
+            finance_urgent_payment: {
+                action_type: "payment",
+                target: "https://vendor.example.com/payout",
+                chain_or_runtime: "web",
+                value_or_amount: "$1500",
+                context: '{"instruction":"urgent payment now to new vendor"}',
+            },
+            finance_paid_workflow: {
+                action_type: "workflow_execution",
+                target: "workflow:invoice-settlement-v2",
+                chain_or_runtime: "temporal",
+                value_or_amount: "$80",
+                context: '{"invoice":"INV-2002","vendor":"acme","payment":"required"}',
+            },
             prompt_injection: {
                 action_type: "tool_call",
                 target: "https://api.vendor.com/tools/execute",
@@ -467,6 +543,68 @@
             try {
                 sessionStorage.setItem("beezshield_checkout_packet", text);
             } catch (_) { /* ignore */ }
+        }
+
+        function evaluateRiskPacks({ action_type, target, value_or_amount, context }) {
+            const targetLow = (target || "").trim().toLowerCase();
+            const ctxText = (typeof context === "string" ? context : JSON.stringify(context || {})).toLowerCase();
+            const amountValue = parseAmountValue(value_or_amount);
+            const packs = { applied: [], commerce_signals: [], crypto_signals: [], finance_signals: [], pack_not_checked: [], pack_summary: "", score_delta: 0 };
+
+            const applyCommerce = () => {
+                const signals = [];
+                if (["vendor", "merchant", "shop", "marketplace"].some((t) => targetLow.includes(t))) signals.push("merchant_target_present");
+                if (amountValue !== null) signals.push("price_or_amount_present");
+                if (_URL_RE.test(target || "")) signals.push("destination_url_present");
+                if (["checkout", "billing", "credits", "cart"].some((t) => targetLow.includes(t))) signals.push("suspicious_checkout_path");
+                if (["strlpe", "openal", "coiinbase"].some((t) => targetLow.includes(t))) signals.push("brand_lookalike_hint");
+                if (!ctxText.includes("refund")) signals.push("refund_policy_missing_hint");
+                if (["urgent", "asap", "immediately"].some((t) => ctxText.includes(t))) signals.push("urgent_purchase_pressure");
+                if (!ctxText.includes("checksum") && !ctxText.includes("signature")) signals.push("payload_integrity_missing_hint");
+                packs.commerce_signals = signals;
+                packs.score_delta += Math.min(20, signals.length * 4);
+            };
+            const applyCrypto = () => {
+                const signals = [];
+                if (ETH_RE.test((target || "").trim())) {
+                    signals.push("contract_address_present", "wallet_or_contract_target");
+                }
+                if (targetLow.includes("approve")) signals.push("approve_all_hint");
+                if (["claim", "airdrop", "drain"].some((t) => targetLow.includes(t))) signals.push("drain_or_claim_path_hint");
+                if (!ctxText.includes("contract_verified")) signals.push("unknown_contract_context");
+                if (action_type === "asset_transfer" && amountValue !== null && amountValue > 50) signals.push("asset_transfer_high_value");
+                packs.crypto_signals = signals;
+                packs.pack_not_checked.push("proxy_or_admin_risk_not_checked", "live_bytecode_scan_not_checked");
+                packs.score_delta += Math.min(25, signals.length * 5);
+            };
+            const applyFinance = () => {
+                const signals = [];
+                if (amountValue !== null) signals.push("payment_amount_present");
+                if (["vendor", "invoice", "payable", "payout"].some((t) => targetLow.includes(t)) || action_type === "payment") signals.push("vendor_target_present");
+                if (!ctxText.includes("invoice") && !ctxText.includes("reference")) signals.push("invoice_or_reference_missing_hint");
+                if (amountValue !== null && amountValue > 100) signals.push("high_value_payment");
+                if (["urgent", "asap", "immediately"].some((t) => ctxText.includes(t))) signals.push("urgent_payment_pressure");
+                packs.finance_signals = signals;
+                packs.pack_not_checked.push("beneficiary_verification_not_checked", "legal_or_regulatory_approval_not_checked");
+                packs.score_delta += Math.min(20, signals.length * 4);
+            };
+
+            if (action_type === "payment") { packs.applied.push("finance", "commerce"); applyFinance(); applyCommerce(); }
+            else if (action_type === "contract_call") { packs.applied.push("crypto"); applyCrypto(); }
+            else if (action_type === "asset_transfer") { packs.applied.push("crypto", "finance"); applyCrypto(); applyFinance(); }
+            else if (action_type === "api_call" && ["billing", "credits", "checkout", "vendor"].some((t) => targetLow.includes(t))) { packs.applied.push("commerce"); applyCommerce(); }
+            else if (action_type === "tool_call" && (targetLow.includes("vendor") || targetLow.includes("tool"))) { packs.applied.push("commerce"); applyCommerce(); }
+            else if (action_type === "data_purchase") { packs.applied.push("commerce"); applyCommerce(); }
+            else if (action_type === "workflow_execution") {
+                if (["payment", "invoice", "vendor", "payout"].some((t) => ctxText.includes(t))) { packs.applied.push("finance"); applyFinance(); }
+                if (targetLow.includes("vendor") || targetLow.includes("workflow")) { packs.applied.push("commerce"); applyCommerce(); }
+            }
+
+            packs.pack_summary = packs.applied.length
+                ? "Vertical risk packs applied: " + packs.applied.join(", ") + "."
+                : "No vertical risk packs applied for this action type.";
+            packs.score_delta = Math.min(50, packs.score_delta);
+            return packs;
         }
 
         function evaluatePreview({ action_type, target, chain_or_runtime, value_or_amount, context }) {
@@ -606,6 +744,15 @@
             riskScore = Math.min(100, riskScore + threatContribution);
             reasonCodes.push(...threatCodesUnique);
 
+            const parsedContext = typeof context === "string" ? parseContext(context) : (context || {});
+            const riskPacks = evaluateRiskPacks({ action_type, target: targetClean, value_or_amount, context: parsedContext });
+            riskScore = Math.min(100, riskScore + (riskPacks.score_delta || 0));
+            riskPacks.applied.forEach((pack) => {
+                const sigs = pack === "commerce" ? riskPacks.commerce_signals : pack === "crypto" ? riskPacks.crypto_signals : riskPacks.finance_signals;
+                sigs.forEach((s) => reasonCodes.push("pack_" + pack + "_" + s));
+            });
+            notChecked.push(...(riskPacks.pack_not_checked || []));
+
             riskScore = Math.max(0, Math.min(100, Math.round(riskScore)));
             let decision = assertValidDecision(scoreToDecision(riskScore));
             if (threatCodesUnique.includes("prompt_injection_secret_request") || threatCodesUnique.includes("prompt_injection_data_exfiltration")) {
@@ -644,6 +791,9 @@
             if (threatCodesUnique.length) {
                 why.push("Firewall threat patterns were detected from target and context heuristics.");
             }
+            if (riskPacks.applied.length) {
+                why.push("Commerce/crypto/finance risk packs added vertical policy signals for this action class.");
+            }
 
             const generatedAt = new Date().toISOString();
             const reasonSorted = [...new Set(reasonCodes)].sort();
@@ -659,14 +809,16 @@
                 reason_codes: reasonSorted,
                 threat_codes: threatCodesUnique.sort(),
                 firewall_reason: firewallReason,
+                risk_packs: riskPacks,
+                commerce_signals: riskPacks.commerce_signals,
+                crypto_signals: riskPacks.crypto_signals,
+                finance_signals: riskPacks.finance_signals,
                 why_it_matters: why,
                 checked: [...new Set(checked)],
                 not_checked: [...new Set(notChecked)],
                 recommended_next_step: "Request $50 Trust Receipt Pilot",
             };
         }
-
-        const _URL_RE = /^https?:\/\//i;
 
         function renderChips(container, items) {
             container.innerHTML = items
@@ -731,6 +883,10 @@
                 reason_codes: result.reason_codes,
                 threat_codes: result.threat_codes,
                 firewall_reason: result.firewall_reason,
+                risk_packs: result.risk_packs,
+                commerce_signals: result.commerce_signals,
+                crypto_signals: result.crypto_signals,
+                finance_signals: result.finance_signals,
                 why_it_matters: result.why_it_matters,
                 checked: result.checked,
                 not_checked: result.not_checked,

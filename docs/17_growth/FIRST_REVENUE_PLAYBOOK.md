@@ -38,6 +38,13 @@
 
 **Agent Firewall Review offer:** one proposed agent action checked for prompt-injection, scam-target, data-exfiltration, and payment-risk patterns, packaged into a Trust Receipt.
 
+**Vertical pack offers (claim-safe, policy assistance only):**
+
+- **$50 Agent Commerce Trust Receipt** — checkout, API credits, vendor tool, or dataset purchase action.
+- **$50 Crypto/Onchain Action Receipt** — contract call, token approval path, or asset transfer action.
+- **$50 Finance/Payment Action Receipt** — vendor invoice, urgent payment, or paid workflow action.
+- **$250 Integration Sprint** — teams with agents calling tools, payments, or onchain assets; wiring notes + one primary receipt run.
+
 **Not included in v0:** on-site payment automation, SLA security guarantee, official AgentKit/x402 partnership claims.
 
 ---
@@ -56,11 +63,14 @@ Payment: **checkout v0** — USDC on Base to manual pilot payment address + tx h
 
 ## 3) ICPs (ideal customer profiles)
 
-1. **Agent operator on Base** — runs one contract interaction via AgentKit-style stack; wants pre-check + receipt artifact.
-2. **Autonomous trading / bot team** — needs allow/review/block paper trail for one staging action.
-3. **Agent framework maintainer** — evaluating x402 + Sentinel + receipt binder for a demo path.
-4. **Wallet automation shop** — policy hook before user-facing agent step.
-5. **Security-conscious DeFi founder** — falsifiable receipt for investor or internal review.
+1. **AI agent builders** — shipping tool-calling agents that spend, call APIs, or move assets.
+2. **SaaS teams adding agent checkout** — agentic commerce flows with human review gates.
+3. **Data/API marketplaces** — agent credit purchases and dataset access controls.
+4. **Onchain agent teams** — Base/EVM contract and transfer guardrails before execution.
+5. **Automation agencies** — client-facing agent workflows with audit packets.
+6. **Fintech/payment workflow teams** — vendor payouts, invoices, and treasury automation.
+7. **Agent operator on Base** — runs one contract interaction via AgentKit-style stack; wants pre-check + receipt artifact.
+8. **Autonomous trading / bot team** — needs allow/review/block paper trail for one staging action.
 
 **Disqualify:** requests for guarantee wording, raw key/calldata submission, or “official Coinbase partnership” framing.
 

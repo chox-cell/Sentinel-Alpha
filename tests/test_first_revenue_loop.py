@@ -14,9 +14,9 @@ INDEX = Path("apps/website/index.html")
 SITEMAP = Path("apps/website/sitemap.xml")
 
 PRESET_LABELS = (
+    "Agent buys API credits",
+    "Agent pays vendor invoice",
     "Prompt injection attempt",
-    "Suspicious vendor checkout",
-    "Customer data export",
 )
 
 ACTION_TYPES = frozenset(
@@ -46,6 +46,8 @@ def test_check_html_lead_funnel_elements():
     assert "preview_only" in html
     assert "generated_at" in html
     assert "reason_codes" in html
+    assert "risk_packs" in html
+    assert "commerce_signals" in html
 
 
 def test_check_html_claim_boundaries_complete():

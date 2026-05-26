@@ -46,6 +46,12 @@ Trust Receipt v0 is a **buyer-grade, redacted packet** summarizing one **AgentKi
 | `scam_target_signals` | string[] | no | Optional scam-target detector outputs |
 | `data_exfiltration_signals` | string[] | no | Optional exfiltration detector outputs |
 | `payment_fraud_signals` | string[] | no | Optional payment-risk detector outputs |
+| `risk_packs` | object | no | Optional vertical pack envelope (`commerce`, `crypto`, `finance`) |
+| `commerce_signals` | string[] | no | Optional commerce-pack signal codes |
+| `crypto_signals` | string[] | no | Optional crypto/onchain-pack signal codes |
+| `finance_signals` | string[] | no | Optional finance/payment-pack signal codes |
+| `pack_not_checked` | string[] | no | Explicit limits of vertical pack analysis |
+| `pack_summary` | string | no | Human-readable pack summary (policy assistance only) |
 | `sample_only` | boolean | no | `true` on public fixtures |
 
 ### 3.3) Layer composition (binder — does not replace other protocols)
@@ -199,6 +205,12 @@ Returns the redacted fixture at `docs/17_growth/fixtures/trust_receipt_v0.redact
 - Firewall signal fields are deterministic policy assistance outputs.
 - They are **not proof of fraud**, **not proof of safety**, and **not legal determination**.
 - They are **not full malware analysis** and do not replace live sandboxing.
+
+### Vertical risk pack boundaries (optional fields)
+
+- `risk_packs` / `commerce_signals` / `crypto_signals` / `finance_signals` are deterministic policy signals only.
+- They are **not proof of fraud**, **not proof of safety**, and **not compliance approval**.
+- `pack_not_checked` must be preserved when issuing receipts that cite pack outputs.
 
 ## 7) Related artifacts
 

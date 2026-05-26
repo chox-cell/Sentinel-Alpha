@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from services.agent_action.risk_packs import apply_risk_packs
 from services.agent_action.threat_signals import (
     detect_data_exfiltration,
     detect_payment_fraud,
@@ -239,6 +240,21 @@ def evaluate_agent_action_precheck(
         reason_codes.extend(threat_codes)
         risk_score += score_threat_codes(threat_codes)
 
+    pack_payload = {
+        "action_type": action_type,
+        "target": target_clean,
+        "chain_or_runtime": runtime,
+        "value_or_amount": value_or_amount if value_or_amount is not None else amount_usdc,
+        "context": ctx if ctx else raw_context,
+    }
+    risk_packs = apply_risk_packs(pack_payload)
+    if risk_packs.get("score_delta"):
+        risk_score += int(risk_packs["score_delta"])
+    for pack_name, pack_result in (risk_packs.get("packs") or {}).items():
+        for signal in pack_result.get("signals") or []:
+            reason_codes.append(f"pack_{pack_name}_{signal}")
+    not_checked.extend(risk_packs.get("pack_not_checked") or [])
+
     decision = _score_to_decision(risk_score)
     if any(
         code in {"prompt_injection_secret_request", "prompt_injection_data_exfiltration"}
@@ -306,6 +322,7 @@ def evaluate_agent_action_precheck(
             "checked": checked_unique,
             "not_checked": not_checked_unique,
             "requires_human_approval": requires_human_approval,
+            "risk_packs": risk_packs,
         },
     }
     return payload

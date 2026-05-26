@@ -225,12 +225,28 @@ def test_check_html_lead_fields():
 def test_check_html_presets():
     html = CHECK.read_text(encoding="utf-8")
     assert "loadPreset" in html
-    assert "prompt_injection" in html
-    assert "suspicious_checkout" in html
-    assert "customer_data_export" in html
+    assert "Agentic Commerce" in html
+    assert "Crypto / Onchain" in html
+    assert "Finance / Payments" in html
+    assert "Agent buys API credits" in html
+    assert "Agent creates checkout" in html
+    assert "Agent approves token spend" in html
+    assert "Agent pays vendor invoice" in html
     assert "Prompt injection attempt" in html
-    assert "Suspicious vendor checkout" in html
-    assert "Customer data export" in html
+    assert "commerce_api_credits" in html
+    assert "finance_urgent_payment" in html
+
+
+def test_check_html_preview_includes_risk_pack_fields():
+    html = CHECK.read_text(encoding="utf-8")
+    for token in (
+        "risk_packs",
+        "commerce_signals",
+        "crypto_signals",
+        "finance_signals",
+        "evaluateRiskPacks",
+    ):
+        assert token in html
 
 
 def test_check_html_json_and_checkout_packet():

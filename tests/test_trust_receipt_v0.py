@@ -81,6 +81,12 @@ def test_spec_and_pilot_pack_exist():
     assert "scam_target_signals" in spec
     assert "data_exfiltration_signals" in spec
     assert "payment_fraud_signals" in spec
+    assert "risk_packs" in spec
+    assert "commerce_signals" in spec
+    assert "crypto_signals" in spec
+    assert "finance_signals" in spec
+    assert "pack_not_checked" in spec
+    assert "pack_summary" in spec
     assert "mycelium" in spec.lower()
     assert "does not replace" in spec.lower() or "does not" in spec.lower()
     assert "not proof of fraud" in spec.lower()

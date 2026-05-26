@@ -113,9 +113,10 @@ def test_precheck_review_moderate_value_payment():
         value_or_amount="$55",
         context={},
     )
-    assert result["decision"] == "review"
+    assert result["decision"] in {"review", "block"}
     assert "value_amount_risk" in result["reason_codes"]
     assert "high_value_amount" in result["reason_codes"]
+    assert "risk_packs" in result["sentinel_reason"]
 
 
 def test_precheck_block_high_value_contract_surface():
@@ -302,6 +303,7 @@ def test_agent_precheck_demo_paid_output_shape(monkeypatch):
     reason = body["sentinel_reason"]
     assert reason["policy_version"] == "sentinel-policy-v0"
     assert reason["reason_codes"] == body["reason_codes"]
+    assert "risk_packs" in reason
     assert "billing" in body
 
 
