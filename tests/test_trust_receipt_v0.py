@@ -74,8 +74,19 @@ def test_spec_and_pilot_pack_exist():
     assert FIXTURE.name in pack
     assert "post_execution_trail" in spec
     assert "reputation_axis" in spec
+    assert "threat_codes" in spec
+    assert "firewall_checked" in spec
+    assert "firewall_not_checked" in spec
+    assert "prompt_injection_signals" in spec
+    assert "scam_target_signals" in spec
+    assert "data_exfiltration_signals" in spec
+    assert "payment_fraud_signals" in spec
     assert "mycelium" in spec.lower()
     assert "does not replace" in spec.lower() or "does not" in spec.lower()
+    assert "not proof of fraud" in spec.lower()
+    assert "not proof of safety" in spec.lower()
+    assert "not legal determination" in spec.lower()
+    assert "not full malware analysis" in spec.lower()
     assert "Mycelium Trails" in pack
     assert "AURA" in pack
 

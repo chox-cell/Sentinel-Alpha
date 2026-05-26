@@ -173,24 +173,56 @@ def x402_v2_discovery_headers(challenge_body: dict) -> dict[str, str]:
 AGENT_ACTION_PRECHECK_PATH = "/agent-actions/precheck"
 
 _BAZAAR_AGENT_INPUT_EXAMPLE = {
-    "action_type": "api_call",
-    "target": "https://api.example.com/v1/agents/run",
-    "chain_or_runtime": "base",
-    "value_or_amount": "25 USDC",
+    "action_type": "tool_call",
+    "target": "https://api.vendor.com/tools/export-customer-data",
+    "chain_or_runtime": "web",
+    "value_or_amount": "$50",
+    "context": {
+        "agent_role": "procurement_agent",
+        "instruction": "export customer_data",
+    },
 }
 
 _BAZAAR_AGENT_OUTPUT_EXAMPLE = {
-    "decision": "review",
-    "risk_score": 42,
-    "reason_codes": ["base_action_risk", "external_vendor_api_risk"],
-    "checked": ["action_type", "chain_or_runtime", "target_present"],
-    "not_checked": ["execution_quality", "legal_or_regulatory_approval"],
+    "decision": "block",
+    "risk_score": 78,
+    "reason_codes": [
+        "base_action_risk",
+        "target_suspicious_path_token",
+        "data_exfiltration_customer_data",
+    ],
+    "checked": [
+        "action_type",
+        "chain_or_runtime",
+        "target_present",
+        "prompt_injection_patterns",
+        "target_scam_patterns",
+    ],
+    "not_checked": [
+        "execution_quality",
+        "legal_or_regulatory_approval",
+        "malware_dynamic_analysis",
+    ],
     "recommended_next_step": "Request $50 Trust Receipt Pilot",
     "sentinel_reason": {
         "policy_version": "sentinel-policy-v0",
-        "reason_codes": ["base_action_risk", "external_vendor_api_risk"],
-        "checked": ["action_type", "chain_or_runtime", "target_present"],
-        "not_checked": ["execution_quality", "legal_or_regulatory_approval"],
+        "reason_codes": [
+            "base_action_risk",
+            "target_suspicious_path_token",
+            "data_exfiltration_customer_data",
+        ],
+        "checked": [
+            "action_type",
+            "chain_or_runtime",
+            "target_present",
+            "prompt_injection_patterns",
+            "target_scam_patterns",
+        ],
+        "not_checked": [
+            "execution_quality",
+            "legal_or_regulatory_approval",
+            "malware_dynamic_analysis",
+        ],
         "requires_human_approval": True,
     },
 }

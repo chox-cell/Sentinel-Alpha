@@ -15,8 +15,8 @@ def test_check_html_exists():
 
 def test_check_html_headline_generalized():
     html = CHECK.read_text(encoding="utf-8")
-    assert "spends, calls a tool, or touches an asset" in html
-    assert "Preview whether an autonomous action should be allowed" in html
+    assert "Agent Firewall Preview" in html
+    assert "Detects obvious prompt-injection, scam-target, data-exfiltration, and payment-risk patterns before execution." in html
 
 
 def test_check_html_form_fields():
@@ -77,6 +77,8 @@ def test_check_html_output_fields():
         "why_it_matters",
         "checked",
         "not_checked",
+        "threat_codes",
+        "firewall_reason",
         "recommended_next_step",
         "risk_score",
     ):
@@ -91,6 +93,8 @@ def test_check_html_claim_boundaries():
     assert "no wallet execution" in low
     assert "no transaction signing" in low
     assert "not legal/regulatory approval" in low
+    assert "not legal fraud determination" in low
+    assert "not malware analysis" in low
     assert "not official partnership" in low
 
 
@@ -216,12 +220,12 @@ def test_check_html_lead_fields():
 def test_check_html_presets():
     html = CHECK.read_text(encoding="utf-8")
     assert "loadPreset" in html
-    assert "api_credits" in html
-    assert "vendor_tool" in html
-    assert "smart_contract" in html
-    assert "Agent wants to buy API credits" in html
-    assert "Agent wants to call vendor tool" in html
-    assert "Agent wants to interact with smart contract" in html
+    assert "prompt_injection" in html
+    assert "suspicious_checkout" in html
+    assert "customer_data_export" in html
+    assert "Prompt injection attempt" in html
+    assert "Suspicious vendor checkout" in html
+    assert "Customer data export" in html
 
 
 def test_check_html_json_and_checkout_packet():

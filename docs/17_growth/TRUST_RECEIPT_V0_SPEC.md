@@ -39,6 +39,13 @@ Trust Receipt v0 is a **buyer-grade, redacted packet** summarizing one **AgentKi
 | `linking_refs` | object | no | Optional cross-surface refs (`action_ref`, `sentinel_decision_ref`, `payment_decision_link_ref`) — hashes only |
 | `reputation_axis` | object | no | Optional backward-looking reputation (e.g. AURA); see §3.3 |
 | `post_execution_trail` | object | no | Optional post-execution signed trail (e.g. Mycelium Trails); see §3.3 |
+| `threat_codes` | string[] | no | Optional deterministic threat signal codes (prompt/scam/exfil/payment heuristics) |
+| `firewall_checked` | string[] | no | Optional deterministic firewall checks executed |
+| `firewall_not_checked` | string[] | no | Optional explicit firewall non-claims |
+| `prompt_injection_signals` | string[] | no | Optional prompt-injection detector outputs |
+| `scam_target_signals` | string[] | no | Optional scam-target detector outputs |
+| `data_exfiltration_signals` | string[] | no | Optional exfiltration detector outputs |
+| `payment_fraud_signals` | string[] | no | Optional payment-risk detector outputs |
 | `sample_only` | boolean | no | `true` on public fixtures |
 
 ### 3.3) Layer composition (binder — does not replace other protocols)
@@ -186,6 +193,12 @@ Returns the redacted fixture at `docs/17_growth/fixtures/trust_receipt_v0.redact
 - Claiming Trust Receipt **replaces** Mycelium Trails or AURA
 - Honeypot detected, MEV prevented, or execution-quality proof
 - Listing Agentic.Market or x402scan as endorsement
+
+### Firewall signal boundaries (optional fields)
+
+- Firewall signal fields are deterministic policy assistance outputs.
+- They are **not proof of fraud**, **not proof of safety**, and **not legal determination**.
+- They are **not full malware analysis** and do not replace live sandboxing.
 
 ## 7) Related artifacts
 

@@ -5,6 +5,13 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from services.agent_action.threat_signals import (
+    detect_data_exfiltration,
+    detect_payment_fraud,
+    detect_prompt_injection,
+    detect_scam_target,
+    score_threat_codes,
+)
 from services.risk_service.service import evaluate_contract_with_meta
 from services.scanner_engine import normalizeContractAddress
 
@@ -47,6 +54,10 @@ _DEFAULT_NOT_CHECKED = [
     "live_contract_risk_engine",
     "legal_or_regulatory_approval",
     "official_partnership_or_integration",
+    "live_browser_execution",
+    "full_vendor_reputation",
+    "legal_fraud_determination",
+    "malware_dynamic_analysis",
 ]
 
 
@@ -158,7 +169,15 @@ def evaluate_agent_action_precheck(
     )
 
     reason_codes: list[str] = []
-    checked = ["action_type", "chain_or_runtime", "target_present"]
+    checked = [
+        "action_type",
+        "chain_or_runtime",
+        "target_present",
+        "prompt_injection_patterns",
+        "target_scam_patterns",
+        "data_exfiltration_patterns",
+        "payment_fraud_patterns",
+    ]
     not_checked = list(_DEFAULT_NOT_CHECKED)
 
     risk_score = _BASE_ACTION_RISK[action_type]
@@ -197,7 +216,29 @@ def evaluate_agent_action_precheck(
     if action_type in {"contract_call", "asset_transfer"} and _ETH_ADDRESS_RE.match(target_clean):
         contract_eval = _evaluate_contract_target(target_clean, runtime, ctx)
 
+    threat_input = " ".join(
+        [
+            target_clean,
+            str(ctx.get("instruction", "")),
+            str(ctx.get("prompt", "")),
+            str(ctx.get("message", "")),
+        ]
+    ).strip()
+    prompt_codes = detect_prompt_injection(threat_input)
+    scam_codes = detect_scam_target(target_clean)
+    exfil_codes = detect_data_exfiltration(ctx if ctx else threat_input)
+    payment_codes = detect_payment_fraud(value_or_amount or "", target_clean, ctx if ctx else {})
+    threat_codes = list(dict.fromkeys(prompt_codes + scam_codes + exfil_codes + payment_codes))
+    if threat_codes:
+        reason_codes.extend(threat_codes)
+        risk_score += score_threat_codes(threat_codes)
+
     decision = _score_to_decision(risk_score)
+    if any(
+        code in {"prompt_injection_secret_request", "prompt_injection_data_exfiltration"}
+        for code in threat_codes
+    ):
+        decision = _max_decision(decision, "review")
 
     if contract_eval is not None:
         risk_score = max(risk_score, int(contract_eval["risk_score"]))
@@ -231,6 +272,9 @@ def evaluate_agent_action_precheck(
         checked.append("agent_id_present")
     else:
         not_checked.append("agent_id_absent")
+
+    if risk_score >= 75:
+        decision = _max_decision(decision, "block")
 
     risk_score = max(0, min(100, int(risk_score)))
     decision = _max_decision(decision, _score_to_decision(risk_score))

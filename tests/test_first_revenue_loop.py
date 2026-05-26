@@ -14,9 +14,9 @@ INDEX = Path("apps/website/index.html")
 SITEMAP = Path("apps/website/sitemap.xml")
 
 PRESET_LABELS = (
-    "Agent wants to buy API credits",
-    "Agent wants to call vendor tool",
-    "Agent wants to interact with smart contract",
+    "Prompt injection attempt",
+    "Suspicious vendor checkout",
+    "Customer data export",
 )
 
 ACTION_TYPES = frozenset(

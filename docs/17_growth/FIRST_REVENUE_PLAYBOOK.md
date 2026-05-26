@@ -36,6 +36,8 @@
 2. BeezShield runs Sentinel pre-check + binds post-action ref when provided.
 3. Buyer receives **JSON Trust Receipt v0** + **Markdown receipt** (human-readable summary).
 
+**Agent Firewall Review offer:** one proposed agent action checked for prompt-injection, scam-target, data-exfiltration, and payment-risk patterns, packaged into a Trust Receipt.
+
 **Not included in v0:** on-site payment automation, SLA security guarantee, official AgentKit/x402 partnership claims.
 
 ---
