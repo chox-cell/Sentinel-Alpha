@@ -163,6 +163,7 @@ def evaluate_agent_action_precheck(
     if not target_clean:
         raise ValueError("empty_target")
 
+    raw_context = context if context is not None else metadata
     ctx = context if isinstance(context, dict) else (metadata if isinstance(metadata, dict) else {})
     parsed_amount = parse_value_or_amount(
         value_or_amount if value_or_amount is not None else amount_usdc
@@ -219,6 +220,7 @@ def evaluate_agent_action_precheck(
     threat_input = " ".join(
         [
             target_clean,
+            str(raw_context or ""),
             str(ctx.get("instruction", "")),
             str(ctx.get("prompt", "")),
             str(ctx.get("message", "")),
@@ -226,8 +228,12 @@ def evaluate_agent_action_precheck(
     ).strip()
     prompt_codes = detect_prompt_injection(threat_input)
     scam_codes = detect_scam_target(target_clean)
-    exfil_codes = detect_data_exfiltration(ctx if ctx else threat_input)
-    payment_codes = detect_payment_fraud(value_or_amount or "", target_clean, ctx if ctx else {})
+    exfil_codes = detect_data_exfiltration(raw_context if raw_context is not None else threat_input)
+    payment_codes = detect_payment_fraud(
+        value_or_amount if value_or_amount is not None else amount_usdc,
+        target_clean,
+        raw_context if raw_context is not None else ctx,
+    )
     threat_codes = list(dict.fromkeys(prompt_codes + scam_codes + exfil_codes + payment_codes))
     if threat_codes:
         reason_codes.extend(threat_codes)

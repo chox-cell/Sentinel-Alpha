@@ -98,6 +98,11 @@ def test_check_html_claim_boundaries():
     assert "not official partnership" in low
 
 
+def test_check_html_no_security_guarantee_typo():
+    low = CHECK.read_text(encoding="utf-8").lower()
+    assert re.search(r"not a security guarante(?!e)", low) is None
+
+
 def test_check_html_pilot_cta():
     html = CHECK.read_text(encoding="utf-8")
     assert "Request $50 Trust Receipt Pilot" in html

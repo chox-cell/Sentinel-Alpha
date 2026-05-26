@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 import re
 from urllib.parse import urlparse
 
@@ -81,14 +80,17 @@ def _normalize_text(value: object) -> str:
     if isinstance(value, str):
         return value.lower()
     if isinstance(value, dict):
-        try:
-            return json.dumps(value, sort_keys=True).lower()
-        except (TypeError, ValueError):
-            return str(value).lower()
+        parts: list[str] = []
+        for key, val in value.items():
+            parts.append(_normalize_text(key))
+            parts.append(_normalize_text(val))
+        return " ".join(part for part in parts if part)
+    if isinstance(value, (list, tuple, set)):
+        return " ".join(_normalize_text(item) for item in value)
     return str(value).lower()
 
 
-def detect_prompt_injection(text: str) -> list[str]:
+def detect_prompt_injection(text: object) -> list[str]:
     low = _normalize_text(text)
     codes: list[str] = []
     if any(token in low for token in _PROMPT_INJECTION_IGNORE):
@@ -102,8 +104,8 @@ def detect_prompt_injection(text: str) -> list[str]:
     return codes
 
 
-def detect_scam_target(target: str) -> list[str]:
-    target_clean = (target or "").strip()
+def detect_scam_target(target: object) -> list[str]:
+    target_clean = str(target or "").strip()
     low = target_clean.lower()
     codes: list[str] = []
 
@@ -139,7 +141,7 @@ def detect_scam_target(target: str) -> list[str]:
     return list(dict.fromkeys(codes))
 
 
-def detect_data_exfiltration(context: dict | str) -> list[str]:
+def detect_data_exfiltration(context: object) -> list[str]:
     low = _normalize_text(context)
     codes: list[str] = []
     if any(token in low for token in _EXFIL_SECRET_TOKENS):
@@ -151,7 +153,7 @@ def detect_data_exfiltration(context: dict | str) -> list[str]:
     return codes
 
 
-def _parse_amount(value_or_amount: str | int | float) -> float | None:
+def _parse_amount(value_or_amount: object) -> float | None:
     if isinstance(value_or_amount, (int, float)):
         return float(value_or_amount)
     low = _normalize_text(value_or_amount)
@@ -164,7 +166,7 @@ def _parse_amount(value_or_amount: str | int | float) -> float | None:
         return None
 
 
-def detect_payment_fraud(value_or_amount: str | int | float, target: str, context: dict | str) -> list[str]:
+def detect_payment_fraud(value_or_amount: object, target: object, context: object) -> list[str]:
     amount = _parse_amount(value_or_amount)
     text = f"{_normalize_text(target)} {_normalize_text(context)}"
     codes: list[str] = []

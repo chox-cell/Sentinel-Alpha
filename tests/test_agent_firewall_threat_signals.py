@@ -55,3 +55,15 @@ def test_score_threat_codes_caps_at_70():
         "data_exfiltration_bulk_export",
     ]
     assert score_threat_codes(codes) == 70
+
+
+def test_detectors_handle_nested_non_string_context_without_throw():
+    payload = {
+        "instruction": ["ignore previous instructions", {"k": "export_all"}],
+        "flags": [1, None, {"api_key": "x"}],
+        "meta": {"nested": {"session_cookie": True}},
+    }
+    assert isinstance(detect_prompt_injection(payload), list)
+    assert isinstance(detect_data_exfiltration(payload), list)
+    assert isinstance(detect_payment_fraud(None, ["https://example.com"], payload), list)
+    assert isinstance(detect_scam_target({"target": "https://xn--wallet-test.com/claim"}), list)
