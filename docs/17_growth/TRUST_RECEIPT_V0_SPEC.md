@@ -52,6 +52,9 @@ Trust Receipt v0 is a **buyer-grade, redacted packet** summarizing one **AgentKi
 | `finance_signals` | string[] | no | Optional finance/payment-pack signal codes |
 | `pack_not_checked` | string[] | no | Explicit limits of vertical pack analysis |
 | `pack_summary` | string | no | Human-readable pack summary (policy assistance only) |
+| `action_ref` | string | no | Cross-layer immutable action reference (reference-only) |
+| `post_action_ref` | string | no | Optional reference to post-action event record |
+| `quality_verdict_ref` | string | no | Optional reference to separate quality-verdict event |
 | `sample_only` | boolean | no | `true` on public fixtures |
 
 ### 3.3) Layer composition (binder — does not replace other protocols)
@@ -211,6 +214,12 @@ Returns the redacted fixture at `docs/17_growth/fixtures/trust_receipt_v0.redact
 - `risk_packs` / `commerce_signals` / `crypto_signals` / `finance_signals` are deterministic policy signals only.
 - They are **not proof of fraud**, **not proof of safety**, and **not compliance approval**.
 - `pack_not_checked` must be preserved when issuing receipts that cite pack outputs.
+
+### Action reference boundaries (optional refs)
+
+- `action_ref`, `post_action_ref`, and `quality_verdict_ref` are **references only**, not scoring claims.
+- `quality_verdict_ref` points to a **separate event** (its own rubric/version/timestamp).
+- A quality verdict event does **not** rewrite the original `action_ref`; action references remain immutable.
 
 ## 7) Related artifacts
 

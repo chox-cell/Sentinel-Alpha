@@ -58,6 +58,22 @@ See `docs/17_growth/TRUST_RECEIPT_V0_SPEC.md` for field-level rules.
 | `canonical_binding_ref` | Nobulex-style placeholder | Future canonical spine hash — **not live in v0** |
 | `receipt_id` | Trust Receipt v0 | Pilot delivery id |
 
+## 5.1) Action Reference Boundary
+
+`action_ref` is **reference-only** and treated as **immutable** once issued for an action event.
+
+- Deterministic derivation pattern (external reference): `action_ref = SHA-256(JCS(agent_id + action_type + scope + timestamp))`
+- BeezShield uses this as a reconstruction link across layers; Trust Receipt v0 does not claim ownership of this pattern.
+- Canonical external references:
+  - `giskard09/argentum-core/docs/spec/action-ref.md` (v1.0)
+  - `giskard09/argentum-core/examples/conformance/`
+
+Quality verdicts are modeled as a **separate event** with their own reference, rubric, version, and timestamp.
+
+- A quality verdict reference does **not** rewrite or mutate the original `action_ref`.
+- Trust Receipt v0 links `action_ref`, `post_action_ref`, and `quality_verdict_ref` as references for reconstruction only.
+- This remains **composability research only** and not a statement of formal standard adoption or conformance.
+
 ## 6) Roadmap classification
 
 Listed in `SENTINEL_ALPHA_ROADMAP_TRACKER.md` as:

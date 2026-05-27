@@ -28,6 +28,14 @@ _BOUNDARY_MARKERS = [
     "composability research",
 ]
 
+_FORBIDDEN_CLAIMS = [
+    "official integration",
+    "official partnership",
+    "formal standard",
+    "certified",
+    "endorsed",
+]
+
 
 def test_v0_doc_exists():
     assert DOC.is_file()
@@ -59,3 +67,28 @@ def test_roadmap_lists_v0_as_composability_research_not_verified_integration():
     assert "agent trust loop reference v0" in low
     assert "composability research" in low
     assert "not verified integration" in low
+
+
+def test_v0_action_ref_boundary_markers_present():
+    low = DOC.read_text(encoding="utf-8").lower()
+    required = [
+        "action_ref",
+        "reference-only",
+        "immutable",
+        "quality verdict",
+        "separate event",
+        "composability research",
+        "action-ref.md",
+        "examples/conformance",
+    ]
+    for marker in required:
+        assert marker in low, f"missing action_ref boundary marker: {marker!r}"
+
+
+def test_v0_action_ref_boundary_forbidden_claims_absent():
+    low = DOC.read_text(encoding="utf-8").lower()
+    lines = [line.strip() for line in low.splitlines()]
+    for phrase in _FORBIDDEN_CLAIMS:
+        for line in lines:
+            if phrase in line and "no " not in line and "not " not in line:
+                raise AssertionError(f"forbidden positive claim found: {phrase!r} in {line!r}")

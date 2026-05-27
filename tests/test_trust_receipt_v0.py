@@ -87,6 +87,13 @@ def test_spec_and_pilot_pack_exist():
     assert "finance_signals" in spec
     assert "pack_not_checked" in spec
     assert "pack_summary" in spec
+    assert "action_ref" in spec
+    assert "post_action_ref" in spec
+    assert "quality_verdict_ref" in spec
+    assert "reference-only" in spec.lower()
+    assert "separate event" in spec.lower()
+    assert "immutable" in spec.lower()
+    assert "quality verdict" in spec.lower()
     assert "mycelium" in spec.lower()
     assert "does not replace" in spec.lower() or "does not" in spec.lower()
     assert "not proof of fraud" in spec.lower()
@@ -189,5 +196,7 @@ def test_no_partnership_integration_endorsement_with_mycelium_aura():
         "official integration with aura",
         "endorsed by mycelium",
         "replaces mycelium trails protocol",
+        "formal standard",
+        "certified",
     ):
         assert phrase not in combined.lower()
