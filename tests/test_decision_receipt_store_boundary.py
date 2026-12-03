@@ -5,8 +5,8 @@ from pathlib import Path
 
 STORE_MODULE_PATH = Path("services/scanner_engine/decision_receipt_store.py")
 SERVICE_PATH = Path("services/risk_service/service.py")
-DOC_RECEIPT = Path("docs/16_launch/SENTINEL_DECISION_RECEIPT.md")
-DOC_DB_PLAN = Path("docs/16_launch/SENTINEL_LOCAL_RISK_HISTORY_DB_PLAN.md")
+DOC_RECEIPT = Path("docs/internal/16_launch/SENTINEL_DECISION_RECEIPT.md")
+DOC_DB_PLAN = Path("docs/internal/16_launch/SENTINEL_LOCAL_RISK_HISTORY_DB_PLAN.md")
 
 
 def _load_module(path: Path, name: str):

@@ -13,8 +13,8 @@ def test_mit_license_exists_and_not_placeholder():
 def test_marketplace_submission_final_fields():
     data = json.loads(Path("marketplace-submission.json").read_text(encoding="utf-8"))
     assert data["name"] == "Sentinel Alpha"
-    assert data["tagline"] == "Execution Fidelity Layer for Bots and Agents"
-    assert data["category"] == "execution_fidelity_layer"
+    assert data["tagline"] == "Heuristic pre-execution risk API for bots and agents"
+    assert data["category"] == "heuristic_risk_api"
     assert data["public_base_url"] == "https://api.beezshield.com"
     assert data["endpoint"] == "/contracts/risk-score"
     assert data["payment_method"] == "x402"
@@ -31,7 +31,7 @@ def test_marketplace_submission_final_fields():
     assert data["identity_status"] == "erc8004_registered"
     assert data["erc8004_agent_id"] == "45967"
     assert data["erc8004_url"] == "https://8004scan.io/agents/base/45967"
-    assert data["real_payment_verified"] is True
+    assert data["real_payment_verified"] is False
     assert data["supported_chains"] == ["base"]
     assert data["outputs"] == ["score", "confidence", "action", "emergency_signal", "attestation"]
     assert data["sdk"] == {
@@ -42,16 +42,17 @@ def test_marketplace_submission_final_fields():
 
 def test_readme_marketplace_discovery_and_no_fake_claims():
     readme = Path("README.md").read_text(encoding="utf-8")
-    assert "Marketplace / Discovery" in readme
-    assert "Agentic Market submission-ready" in readme
-    assert "ERC-8004 registered" in readme
+    assert "Identity and discovery files" in readme
+    assert "agentic-market.json" in readme
+    assert "ERC-8004" in readme
     assert "https://8004scan.io/agents/base/45967" in readme
     assert "https://api.beezshield.com/contracts/risk-score" in readme
-    assert "x402 enabled" in readme
-    assert "basic 0.02" in readme
-    assert "executive 0.05" in readme
-    assert "premium 0.10" in readme
-    assert "priority 0.15" in readme
+    assert "x402" in readme.lower()
+    assert "`basic`: `0.02`" in readme
+    assert "`executive`: `0.05`" in readme
+    assert "`premium`: `0.10`" in readme
+    assert "`priority`: `0.15`" in readme
+    assert "pre-revenue" in readme.lower()
 
     lowered = readme.lower()
     assert "mcp support" not in lowered

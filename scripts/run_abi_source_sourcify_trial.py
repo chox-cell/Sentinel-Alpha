@@ -28,7 +28,7 @@ from services.scanner_engine.abi_source_dry_run_provider import (
 )
 from services.scanner_engine.abi_source_provider_config import get_abi_source_provider_config
 
-DATASET_PATH = REPO_ROOT / "docs/16_launch/ABI_SOURCE_PROVIDER_TRIAL_DATASET.md"
+DATASET_PATH = REPO_ROOT / "docs/internal/16_launch/ABI_SOURCE_PROVIDER_TRIAL_DATASET.md"
 JSON_OUT = REPO_ROOT / "reports/provider_trials/abi_source_trial_results.v10.8.attempted.json"
 MD_OUT = REPO_ROOT / "reports/provider_trials/abi_source_trial_results.v10.8.attempted.md"
 ENV_PATH = REPO_ROOT / ".env"
@@ -89,9 +89,9 @@ def _parse_dataset_targets() -> list[dict[str, str]]:
 def _allowed_dirty_path(path: str) -> bool:
     allowed_prefixes = (
         "scripts/run_abi_source_sourcify_trial.py",
-        "docs/16_launch/ABI_SOURCE_PROVIDER_TRIAL_",
-        "docs/00_project/SENTINEL_ALPHA_ROADMAP_TRACKER.md",
-        "docs/18_investor/CLAIMS_LEDGER.md",
+        "docs/internal/16_launch/ABI_SOURCE_PROVIDER_TRIAL_",
+        "docs/internal/00_project/SENTINEL_ALPHA_ROADMAP_TRACKER.md",
+        "docs/internal/18_investor/CLAIMS_LEDGER.md",
         "tests/test_abi_source_sourcify_trial_attempted_network_error.py",
         "reports/provider_trials/abi_source_trial_results.v10.8.attempted.",
     )

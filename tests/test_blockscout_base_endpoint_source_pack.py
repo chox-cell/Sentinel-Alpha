@@ -2,12 +2,12 @@ import hashlib
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-PACK = REPO_ROOT / "docs/16_launch/BLOCKSCOUT_BASE_ENDPOINT_SOURCE_PACK.md"
-PLAN = REPO_ROOT / "docs/16_launch/BLOCKSCOUT_ENDPOINT_VALIDATION_PLAN.md"
-PIVOT = REPO_ROOT / "docs/16_launch/ABI_SOURCE_PROVIDER_PIVOT_REVIEW.md"
-RUNBOOK = REPO_ROOT / "docs/16_launch/ABI_SOURCE_PROVIDER_TRIAL_RUNBOOK.md"
-APPROVAL = REPO_ROOT / "docs/16_launch/ABI_SOURCE_PROVIDER_TRIAL_APPROVAL_RECORD.md"
-CLAIMS = REPO_ROOT / "docs/18_investor/CLAIMS_LEDGER.md"
+PACK = REPO_ROOT / "docs/internal/16_launch/BLOCKSCOUT_BASE_ENDPOINT_SOURCE_PACK.md"
+PLAN = REPO_ROOT / "docs/internal/16_launch/BLOCKSCOUT_ENDPOINT_VALIDATION_PLAN.md"
+PIVOT = REPO_ROOT / "docs/internal/16_launch/ABI_SOURCE_PROVIDER_PIVOT_REVIEW.md"
+RUNBOOK = REPO_ROOT / "docs/internal/16_launch/ABI_SOURCE_PROVIDER_TRIAL_RUNBOOK.md"
+APPROVAL = REPO_ROOT / "docs/internal/16_launch/ABI_SOURCE_PROVIDER_TRIAL_APPROVAL_RECORD.md"
+CLAIMS = REPO_ROOT / "docs/internal/18_investor/CLAIMS_LEDGER.md"
 
 
 def test_source_pack_doc_exists_and_has_required_content():

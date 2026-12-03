@@ -1,7 +1,7 @@
 import os
 from fastapi import HTTPException
 from dotenv import load_dotenv
-from services.x402.payment_config import get_pricing_tiers
+from services.x402.payment_config import get_pay_to, get_pricing_tiers
 from services.x402.onchain_verifier import verify_usdc_transfer_tx
 
 load_dotenv()
@@ -56,10 +56,7 @@ def verify_real_payment(payment_header: str, lane: str = "basic") -> dict:
     if not onchain_enabled:
         return result
 
-    treasury_wallet = (
-        (os.getenv("X402_REVENUE_ADDRESS") or "").strip()
-        or (os.getenv("SENTINEL_TREASURY_WALLET") or "").strip()
-    )
+    treasury_wallet = get_pay_to()
     onchain = verify_usdc_transfer_tx(
         tx_hash=parsed["tx_hash"],
         expected_amount=float(pricing[selected_lane]),

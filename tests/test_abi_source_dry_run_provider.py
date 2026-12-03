@@ -10,9 +10,9 @@ from services.scanner_engine.abi_source_provider_config import get_abi_source_pr
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DRY_RUN_MOD = REPO_ROOT / "services/scanner_engine/abi_source_dry_run_provider.py"
-TRIAL_PLAN = REPO_ROOT / "docs/16_launch/ABI_SOURCE_PROVIDER_TRIAL_PLAN.md"
-ACTIVATION_PLAN = REPO_ROOT / "docs/16_launch/ABI_SOURCE_PROVIDER_ACTIVATION_PLAN.md"
-CLAIMS_LEDGER = REPO_ROOT / "docs/18_investor/CLAIMS_LEDGER.md"
+TRIAL_PLAN = REPO_ROOT / "docs/internal/16_launch/ABI_SOURCE_PROVIDER_TRIAL_PLAN.md"
+ACTIVATION_PLAN = REPO_ROOT / "docs/internal/16_launch/ABI_SOURCE_PROVIDER_ACTIVATION_PLAN.md"
+CLAIMS_LEDGER = REPO_ROOT / "docs/internal/18_investor/CLAIMS_LEDGER.md"
 
 
 def test_dry_run_module_has_no_http_client_imports():

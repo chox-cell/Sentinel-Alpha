@@ -2,9 +2,9 @@ import hashlib
 from pathlib import Path
 
 
-TRUST_LOOP_DOC = Path("docs/17_growth/AGENT_TRUST_LOOP_REFERENCE.md")
-COMPOSABILITY_DOC = Path("docs/17_growth/COMPOSABILITY_REFERENCE_DRAFT.md")
-OUTREACH_TRACKER = Path("docs/17_growth/OUTREACH_TRACKER.md")
+TRUST_LOOP_DOC = Path("docs/internal/17_growth/AGENT_TRUST_LOOP_REFERENCE.md")
+COMPOSABILITY_DOC = Path("docs/internal/17_growth/COMPOSABILITY_REFERENCE_DRAFT.md")
+OUTREACH_TRACKER = Path("docs/internal/17_growth/OUTREACH_TRACKER.md")
 
 
 def test_mycelium_section_exists_with_required_content():
@@ -52,7 +52,7 @@ def test_outreach_tracker_records_concrete_content_received():
     text = OUTREACH_TRACKER.read_text(encoding="utf-8")
     lower = text.lower()
     assert "concrete_mycelium_section_content_received" in text
-    assert "section_target_doc: docs/17_growth/AGENT_TRUST_LOOP_REFERENCE.md" in text
+    assert "section_target_doc: docs/internal/17_growth/AGENT_TRUST_LOOP_REFERENCE.md" in text
     assert "SHA-256(agent_id:action_type:scope:timestamp)" in text
     assert "https://argentum.rgiskard.xyz/trails/verify?payment_hash=<hex>" in text
     assert "not official integration" in lower

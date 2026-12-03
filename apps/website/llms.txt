@@ -30,7 +30,7 @@ Builder Handoff
 
 Guardian Doctrine
 - BeezShield builds guardians, not traders.
-- Sentinel Alpha live scope: pre-execution risk decisions for onchain contracts/assets.
+- Sentinel Alpha current scope: heuristic pre-execution risk scores for onchain contracts/assets. Pre-revenue.
 - Trust Object Model is roadmap only.
 - UCP/AP2 commerce context is roadmap only.
 - Ema-Bee is a future commerce safety gate concept, not an execution/profit-seeking commerce bot.

@@ -2,8 +2,8 @@ import hashlib
 from pathlib import Path
 
 
-CHECKLIST_DOC = Path("docs/17_growth/MANUAL_OUTREACH_EXECUTION_CHECKLIST.md")
-TRACKER_DOC = Path("docs/17_growth/OUTREACH_TRACKER.md")
+CHECKLIST_DOC = Path("docs/internal/17_growth/MANUAL_OUTREACH_EXECUTION_CHECKLIST.md")
+TRACKER_DOC = Path("docs/internal/17_growth/OUTREACH_TRACKER.md")
 
 
 def test_checklist_exists_and_core_sections_present():

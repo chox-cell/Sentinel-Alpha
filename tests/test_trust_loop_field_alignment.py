@@ -2,9 +2,9 @@ import hashlib
 from pathlib import Path
 
 
-ALIGNMENT_DOC = Path("docs/17_growth/TRUST_LOOP_FIELD_ALIGNMENT_V1.md")
-TRUST_LOOP_DOC = Path("docs/17_growth/AGENT_TRUST_LOOP_REFERENCE.md")
-COMPOSABILITY_DOC = Path("docs/17_growth/COMPOSABILITY_REFERENCE_DRAFT.md")
+ALIGNMENT_DOC = Path("docs/internal/17_growth/TRUST_LOOP_FIELD_ALIGNMENT_V1.md")
+TRUST_LOOP_DOC = Path("docs/internal/17_growth/AGENT_TRUST_LOOP_REFERENCE.md")
+COMPOSABILITY_DOC = Path("docs/internal/17_growth/COMPOSABILITY_REFERENCE_DRAFT.md")
 REPORT_MD = Path("reports/trust_loop/minimum_verifiable_loop.sample.md")
 
 

@@ -2,8 +2,8 @@
 
 from pathlib import Path
 
-DOC = Path("docs/17_growth/AGENT_TRUST_LOOP_REFERENCE_V0.md")
-ROADMAP = Path("docs/00_project/SENTINEL_ALPHA_ROADMAP_TRACKER.md")
+DOC = Path("docs/internal/17_growth/AGENT_TRUST_LOOP_REFERENCE_V0.md")
+ROADMAP = Path("docs/internal/00_project/SENTINEL_ALPHA_ROADMAP_TRACKER.md")
 
 _REQUIRED_LAYERS = [
     "AURA",

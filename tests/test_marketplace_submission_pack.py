@@ -8,8 +8,8 @@ def test_marketplace_submission_json_required_fields():
     data = json.loads(path.read_text(encoding="utf-8"))
 
     assert data["name"] == "Sentinel Alpha"
-    assert data["tagline"] == "Execution Fidelity Layer for Bots and Agents"
-    assert data["category"] == "execution_fidelity_layer"
+    assert data["tagline"] == "Heuristic pre-execution risk API for bots and agents"
+    assert data["category"] == "heuristic_risk_api"
     assert data["endpoint"] == "/contracts/risk-score"
     assert data["payment_method"] == "x402"
     assert data["network"] == "eip155:8453"
@@ -32,7 +32,7 @@ def test_marketplace_submission_json_required_fields():
     assert data["identity_status"] == "erc8004_registered"
     assert data["erc8004_agent_id"] == "45967"
     assert data["erc8004_url"] == "https://8004scan.io/agents/base/45967"
-    assert data["real_payment_verified"] is True
+    assert data["real_payment_verified"] is False
 
 
 def test_marketplace_submission_docs_exist_and_include_required_claims():
@@ -44,7 +44,7 @@ def test_marketplace_submission_docs_exist_and_include_required_claims():
     for doc in docs:
         assert doc.exists()
         text = doc.read_text(encoding="utf-8")
-        assert "Real Base USDC payment verified" in text
+        assert "No Base USDC payment has been verified in this repository" in text
         assert "Replay protection active" in text
         assert "Settlement ledger active" in text
         assert "ERC-8004 real identity pending" in text

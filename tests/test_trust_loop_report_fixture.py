@@ -5,10 +5,10 @@ from pathlib import Path
 
 JSON_FIXTURE = Path("reports/trust_loop/minimum_verifiable_loop.sample.json")
 MD_FIXTURE = Path("reports/trust_loop/minimum_verifiable_loop.sample.md")
-OUTREACH_TRACKER = Path("docs/17_growth/OUTREACH_TRACKER.md")
-TRUST_LOOP_DOC = Path("docs/17_growth/AGENT_TRUST_LOOP_REFERENCE.md")
-COMPOSABILITY_DOC = Path("docs/17_growth/COMPOSABILITY_REFERENCE_DRAFT.md")
-RECEIPT_DOC = Path("docs/16_launch/SENTINEL_DECISION_RECEIPT.md")
+OUTREACH_TRACKER = Path("docs/internal/17_growth/OUTREACH_TRACKER.md")
+TRUST_LOOP_DOC = Path("docs/internal/17_growth/AGENT_TRUST_LOOP_REFERENCE.md")
+COMPOSABILITY_DOC = Path("docs/internal/17_growth/COMPOSABILITY_REFERENCE_DRAFT.md")
+RECEIPT_DOC = Path("docs/internal/16_launch/SENTINEL_DECISION_RECEIPT.md")
 
 
 def test_json_fixture_exists_and_has_required_shape():

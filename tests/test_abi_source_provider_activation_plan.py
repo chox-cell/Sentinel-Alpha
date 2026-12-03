@@ -2,10 +2,10 @@ import hashlib
 from pathlib import Path
 
 
-PLAN_DOC = Path("docs/16_launch/ABI_SOURCE_PROVIDER_ACTIVATION_PLAN.md")
-STRATEGY_DOC = Path("docs/16_launch/SENTINEL_DATA_PROVIDER_STRATEGY.md")
-GATE_DOC = Path("docs/16_launch/SENTINEL_PROVIDER_DECISION_GATE.md")
-CLAIMS_LEDGER = Path("docs/18_investor/CLAIMS_LEDGER.md")
+PLAN_DOC = Path("docs/internal/16_launch/ABI_SOURCE_PROVIDER_ACTIVATION_PLAN.md")
+STRATEGY_DOC = Path("docs/internal/16_launch/SENTINEL_DATA_PROVIDER_STRATEGY.md")
+GATE_DOC = Path("docs/internal/16_launch/SENTINEL_PROVIDER_DECISION_GATE.md")
+CLAIMS_LEDGER = Path("docs/internal/18_investor/CLAIMS_LEDGER.md")
 
 
 def test_activation_plan_doc_exists_and_required_sections():

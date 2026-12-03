@@ -2,10 +2,10 @@ import hashlib
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-STATUS = REPO_ROOT / "docs/16_launch/SOURCIFY_ENDPOINT_VALIDATION_STATUS.md"
-RUNBOOK = REPO_ROOT / "docs/16_launch/ABI_SOURCE_PROVIDER_TRIAL_RUNBOOK.md"
-APPROVAL = REPO_ROOT / "docs/16_launch/ABI_SOURCE_PROVIDER_TRIAL_APPROVAL_RECORD.md"
-CLAIMS = REPO_ROOT / "docs/18_investor/CLAIMS_LEDGER.md"
+STATUS = REPO_ROOT / "docs/internal/16_launch/SOURCIFY_ENDPOINT_VALIDATION_STATUS.md"
+RUNBOOK = REPO_ROOT / "docs/internal/16_launch/ABI_SOURCE_PROVIDER_TRIAL_RUNBOOK.md"
+APPROVAL = REPO_ROOT / "docs/internal/16_launch/ABI_SOURCE_PROVIDER_TRIAL_APPROVAL_RECORD.md"
+CLAIMS = REPO_ROOT / "docs/internal/18_investor/CLAIMS_LEDGER.md"
 
 
 def test_status_doc_exists_and_covers_evidence():

@@ -5,7 +5,7 @@ import uuid
 from dotenv import load_dotenv
 from fastapi import HTTPException
 from services.x402.coinbase import verify_demo_payment, verify_real_payment
-from services.x402.payment_config import get_pricing_tiers
+from services.x402.payment_config import get_pay_to, get_pricing_tiers
 from services.x402.replay_guard import is_payment_replay, record_payment_fingerprint
 from services.x402.settlement_ledger import write_settlement_record
 
@@ -145,10 +145,7 @@ def build_x402_challenge_v1_pure(lane: str = "basic") -> dict:
     """x402scan POST: pure top-level v1 body with strict ``accepts[]`` (no legacy keys)."""
     pricing = get_pricing_tiers()
     selected_lane = lane if lane in {"basic", "executive", "premium", "priority"} else "basic"
-    pay_to = (
-        (os.getenv("X402_REVENUE_ADDRESS") or "").strip()
-        or (os.getenv("SENTINEL_TREASURY_WALLET") or "").strip()
-    )
+    pay_to = get_pay_to()
     amount_float = pricing[selected_lane]
     return {
         "x402Version": 1,
@@ -160,10 +157,7 @@ def build_x402_challenge_v1_pure(lane: str = "basic") -> dict:
 def build_x402_challenge(lane: str = "basic") -> dict:
     pricing = get_pricing_tiers()
     selected_lane = lane if lane in {"basic", "executive", "premium", "priority"} else "basic"
-    pay_to = (
-        (os.getenv("X402_REVENUE_ADDRESS") or "").strip()
-        or (os.getenv("SENTINEL_TREASURY_WALLET") or "").strip()
-    )
+    pay_to = get_pay_to()
     amount_float = pricing[selected_lane]
 
     accepts_item = build_accepts_exact_evm_item(pay_to=pay_to, amount_float=amount_float)
@@ -227,10 +221,7 @@ def require_x402_payment(headers: dict, lane: str = "basic") -> dict:
     trace_id = str(uuid.uuid4())
     replay_record = record_payment_fingerprint(x402_payment_header, trace_id=trace_id)
     network = (os.getenv("X402_NETWORK", "base") or "base").strip().lower() or "base"
-    treasury_wallet = (
-        (os.getenv("X402_REVENUE_ADDRESS") or "").strip()
-        or (os.getenv("SENTINEL_TREASURY_WALLET") or "").strip()
-    )
+    treasury_wallet = get_pay_to()
     write_settlement_record(
         {
             "trace_id": trace_id,

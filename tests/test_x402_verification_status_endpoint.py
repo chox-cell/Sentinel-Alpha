@@ -8,6 +8,7 @@ def test_x402_verification_status_endpoint(monkeypatch):
     monkeypatch.setenv("X402_NETWORK", "base")
     monkeypatch.setenv("SENTINEL_TREASURY_WALLET", "0xtreasury")
     monkeypatch.delenv("X402_REVENUE_ADDRESS", raising=False)
+    monkeypatch.delenv("X402_PAY_TO", raising=False)
 
     client = TestClient(app)
     response = client.get("/internal/x402/verification/status")

@@ -2,7 +2,7 @@ import hashlib
 from pathlib import Path
 
 
-DOC = Path("docs/16_launch/SENTINEL_PROVIDER_DECISION_GATE.md")
+DOC = Path("docs/internal/16_launch/SENTINEL_PROVIDER_DECISION_GATE.md")
 
 
 def test_provider_decision_gate_doc_exists_and_required_phrases():

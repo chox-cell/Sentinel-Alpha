@@ -3,8 +3,8 @@ from pathlib import Path
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-SUMMARY = REPO_ROOT / "docs/17_growth/SENTINEL_ALPHA_PUBLIC_TECHNICAL_SUMMARY.md"
-CLAIMS_LEDGER = REPO_ROOT / "docs/18_investor/CLAIMS_LEDGER.md"
+SUMMARY = REPO_ROOT / "docs/internal/17_growth/SENTINEL_ALPHA_PUBLIC_TECHNICAL_SUMMARY.md"
+CLAIMS_LEDGER = REPO_ROOT / "docs/internal/18_investor/CLAIMS_LEDGER.md"
 
 
 def test_public_summary_exists_and_covers_core_truths():

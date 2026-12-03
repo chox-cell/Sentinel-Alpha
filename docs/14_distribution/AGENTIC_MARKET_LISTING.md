@@ -9,7 +9,7 @@ Provide a strict, machine-readable market listing artifact for external agent di
 
 ## Canonical Listing Values
 - `name`: `Sentinel Alpha`
-- `category`: `execution_fidelity_layer`
+- `category`: `heuristic_risk_api`
 - `endpoint`: `/contracts/risk-score`
 - `pricing_tiers`:
   - `basic`: `0.02`

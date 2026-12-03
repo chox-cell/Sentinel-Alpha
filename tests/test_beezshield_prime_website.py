@@ -52,4 +52,4 @@ def test_beezshield_prime_website():
     assert "guaranteed protection" not in text_content.lower()
 
     # Docs file
-    assert os.path.exists("docs/16_launch/BEEZSHIELD_PRIME_WEBSITE.md"), "Docs file not found"
+    assert os.path.exists("docs/internal/16_launch/BEEZSHIELD_PRIME_WEBSITE.md"), "Docs file not found"

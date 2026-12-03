@@ -9,10 +9,10 @@ ATCP-style tool pre-flight placeholder
 -> Mycelium Trails-style post-action record
 
 Reference:
-`docs/17_growth/AGENT_TRUST_LOOP_REFERENCE.md`
+`docs/internal/17_growth/AGENT_TRUST_LOOP_REFERENCE.md`
 
 Field alignment reference:
-`docs/17_growth/TRUST_LOOP_FIELD_ALIGNMENT_V1.md`
+`docs/internal/17_growth/TRUST_LOOP_FIELD_ALIGNMENT_V1.md`
 
 ## Flow summary
 

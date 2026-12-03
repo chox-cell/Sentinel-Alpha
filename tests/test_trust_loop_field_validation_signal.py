@@ -3,9 +3,9 @@ from pathlib import Path
 
 
 REPORT_MD = Path("reports/trust_loop/minimum_verifiable_loop.sample.md")
-TRUST_DOC = Path("docs/17_growth/AGENT_TRUST_LOOP_REFERENCE.md")
-ALIGNMENT_DOC = Path("docs/17_growth/TRUST_LOOP_FIELD_ALIGNMENT_V1.md")
-TRACKER = Path("docs/17_growth/OUTREACH_TRACKER.md")
+TRUST_DOC = Path("docs/internal/17_growth/AGENT_TRUST_LOOP_REFERENCE.md")
+ALIGNMENT_DOC = Path("docs/internal/17_growth/TRUST_LOOP_FIELD_ALIGNMENT_V1.md")
+TRACKER = Path("docs/internal/17_growth/OUTREACH_TRACKER.md")
 
 
 def test_report_markdown_includes_external_validation_and_payment_hash_notes():

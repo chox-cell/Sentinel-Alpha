@@ -1,4 +1,6 @@
 {
+  "version": 1,
+  "x402Version": 2,
   "service_name": "Sentinel Alpha",
   "endpoint": "https://api.beezshield.com/contracts/risk-score",
   "network": "eip155:8453",
@@ -11,5 +13,12 @@
   },
   "payment_instructions_summary": "Submit an X402-PAYMENT header with tx:<hash> and optional X-SENTINEL-LANE for lane pricing.",
   "challenge_endpoint": "https://api.beezshield.com/internal/x402/challenge?lane=basic",
-  "lanes_endpoint": "https://api.beezshield.com/internal/x402/lanes"
+  "lanes_endpoint": "https://api.beezshield.com/internal/x402/lanes",
+  "resources": [
+    "https://api.beezshield.com/contracts/risk-score"
+  ],
+  "facilitators": [
+    "https://api.cdp.coinbase.com/platform/v2/x402"
+  ],
+  "discovery": "https://api.beezshield.com/discovery/resources"
 }

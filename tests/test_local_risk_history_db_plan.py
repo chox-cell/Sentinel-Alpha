@@ -1,7 +1,7 @@
 from pathlib import Path
 
 
-DOC = Path("docs/16_launch/SENTINEL_LOCAL_RISK_HISTORY_DB_PLAN.md")
+DOC = Path("docs/internal/16_launch/SENTINEL_LOCAL_RISK_HISTORY_DB_PLAN.md")
 
 
 def test_local_risk_history_db_plan_required_content():

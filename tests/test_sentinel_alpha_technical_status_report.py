@@ -2,8 +2,8 @@ import hashlib
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-STATUS_REPORT = REPO_ROOT / "docs/16_launch/SENTINEL_ALPHA_TECHNICAL_STATUS_REPORT.md"
-CLAIMS_LEDGER = REPO_ROOT / "docs/18_investor/CLAIMS_LEDGER.md"
+STATUS_REPORT = REPO_ROOT / "docs/internal/16_launch/SENTINEL_ALPHA_TECHNICAL_STATUS_REPORT.md"
+CLAIMS_LEDGER = REPO_ROOT / "docs/internal/18_investor/CLAIMS_LEDGER.md"
 
 
 def test_technical_status_report_core_truths():

@@ -26,7 +26,7 @@ if str(REPO_ROOT) not in sys.path:
 from services.scanner_engine.abi_source_dry_run_provider import hash_contract_address_for_plan
 from services.scanner_engine.abi_source_provider_config import get_abi_source_provider_config
 
-DATASET_PATH = REPO_ROOT / "docs/16_launch/ABI_SOURCE_PROVIDER_TRIAL_DATASET.md"
+DATASET_PATH = REPO_ROOT / "docs/internal/16_launch/ABI_SOURCE_PROVIDER_TRIAL_DATASET.md"
 JSON_OUT = REPO_ROOT / "reports/provider_trials/sourcify_endpoint_validation.v11.4.json"
 MD_OUT = REPO_ROOT / "reports/provider_trials/sourcify_endpoint_validation.v11.4.md"
 ENV_PATH = REPO_ROOT / ".env"
@@ -84,12 +84,12 @@ def _allowed_dirty_path(path: str) -> bool:
         "scripts/run_vps_sourcify_endpoint_validation.py",
         "reports/provider_trials/sourcify_endpoint_validation.v11.4.",
         "tests/test_sourcify_endpoint_validation_result.py",
-        "docs/16_launch/SOURCIFY_ENDPOINT_CORRECTION_PLAN.md",
-        "docs/16_launch/ABI_SOURCE_PROVIDER_TRIAL_RUNBOOK.md",
-        "docs/16_launch/ABI_SOURCE_PROVIDER_TRIAL_APPROVAL_RECORD.md",
-        "docs/16_launch/ABI_SOURCE_PROVIDER_TRIAL_RESULT_SCHEMA.md",
-        "docs/00_project/SENTINEL_ALPHA_ROADMAP_TRACKER.md",
-        "docs/18_investor/CLAIMS_LEDGER.md",
+        "docs/internal/16_launch/SOURCIFY_ENDPOINT_CORRECTION_PLAN.md",
+        "docs/internal/16_launch/ABI_SOURCE_PROVIDER_TRIAL_RUNBOOK.md",
+        "docs/internal/16_launch/ABI_SOURCE_PROVIDER_TRIAL_APPROVAL_RECORD.md",
+        "docs/internal/16_launch/ABI_SOURCE_PROVIDER_TRIAL_RESULT_SCHEMA.md",
+        "docs/internal/00_project/SENTINEL_ALPHA_ROADMAP_TRACKER.md",
+        "docs/internal/18_investor/CLAIMS_LEDGER.md",
     )
     return any(path == p or path.startswith(p) for p in prefixes)
 

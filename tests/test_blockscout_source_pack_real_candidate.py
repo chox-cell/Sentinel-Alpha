@@ -2,11 +2,11 @@ import hashlib
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-PACK = REPO_ROOT / "docs/16_launch/BLOCKSCOUT_BASE_ENDPOINT_SOURCE_PACK.md"
-PLAN = REPO_ROOT / "docs/16_launch/BLOCKSCOUT_ENDPOINT_VALIDATION_PLAN.md"
-APPROVAL = REPO_ROOT / "docs/16_launch/ABI_SOURCE_PROVIDER_TRIAL_APPROVAL_RECORD.md"
-CLAIMS = REPO_ROOT / "docs/18_investor/CLAIMS_LEDGER.md"
-RUNBOOK = REPO_ROOT / "docs/16_launch/ABI_SOURCE_PROVIDER_TRIAL_RUNBOOK.md"
+PACK = REPO_ROOT / "docs/internal/16_launch/BLOCKSCOUT_BASE_ENDPOINT_SOURCE_PACK.md"
+PLAN = REPO_ROOT / "docs/internal/16_launch/BLOCKSCOUT_ENDPOINT_VALIDATION_PLAN.md"
+APPROVAL = REPO_ROOT / "docs/internal/16_launch/ABI_SOURCE_PROVIDER_TRIAL_APPROVAL_RECORD.md"
+CLAIMS = REPO_ROOT / "docs/internal/18_investor/CLAIMS_LEDGER.md"
+RUNBOOK = REPO_ROOT / "docs/internal/16_launch/ABI_SOURCE_PROVIDER_TRIAL_RUNBOOK.md"
 
 
 def test_b01_real_urls_and_fields():

@@ -2,8 +2,8 @@ import hashlib
 from pathlib import Path
 
 
-DRAFTS_DOC = Path("docs/17_growth/OUTREACH_MESSAGE_DRAFTS_BATCH_1.md")
-TRACKER_DOC = Path("docs/17_growth/OUTREACH_TRACKER.md")
+DRAFTS_DOC = Path("docs/internal/17_growth/OUTREACH_MESSAGE_DRAFTS_BATCH_1.md")
+TRACKER_DOC = Path("docs/internal/17_growth/OUTREACH_TRACKER.md")
 
 
 def test_drafts_file_exists_and_contains_targets():

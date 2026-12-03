@@ -66,7 +66,7 @@ def test_no_secrets_in_response(monkeypatch):
 
 
 def test_chain_support_doc_safe_wording():
-    text = open("docs/16_launch/SENTINEL_CHAIN_SUPPORT_MATRIX.md", "r", encoding="utf-8").read().lower()
+    text = open("docs/internal/16_launch/SENTINEL_CHAIN_SUPPORT_MATRIX.md", "r", encoding="utf-8").read().lower()
     assert "base is primary" in text
     assert "paid rpc/provider dependencies are not enabled by default" in text
     assert "no full zora support claim" in text

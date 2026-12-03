@@ -3,7 +3,7 @@ from pathlib import Path
 
 
 ROOT = Path("examples/agentkit-sentinel-provider")
-DOC = Path("docs/16_launch/SENTINEL_AGENTKIT_PROVIDER_PROTOTYPE.md")
+DOC = Path("docs/internal/16_launch/SENTINEL_AGENTKIT_PROVIDER_PROTOTYPE.md")
 
 
 def test_prototype_files_exist():

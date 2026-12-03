@@ -4,8 +4,8 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-GROWTH = ROOT / "docs" / "17_growth"
-CLAIMS = ROOT / "docs" / "18_investor" / "CLAIMS_LEDGER.md"
+GROWTH = ROOT / "docs" / "internal" / "17_growth"
+CLAIMS = ROOT / "docs" / "internal" / "18_investor" / "CLAIMS_LEDGER.md"
 
 _FORBIDDEN = [
     "official x402 partnership",

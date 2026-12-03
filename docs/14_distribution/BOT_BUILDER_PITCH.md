@@ -1,18 +1,18 @@
 # Bot Builder Pitch v1.7
 
-Sentinel Alpha is the Execution Fidelity Layer for Bots and Agents, built to help automated systems decide whether to allow, reduce, block, review, or exit before execution risk becomes loss.
+Sentinel Alpha is a heuristic pre-execution risk API for bots and agents. It returns a score a caller can use before it acts. The score is not proof that a contract is safe.
 
 ## Why builders use it
 
 - One API endpoint: `POST /contracts/risk-score`
-- Public production URL: `https://api.beezshield.com/contracts/risk-score`
+- Intended public URL: `https://api.beezshield.com/contracts/risk-score` (the host has been down; deploy your own)
 - Machine-native outputs: `score`, `confidence`, `action`, `emergency_signal`, `attestation`
 - x402 payment support on Base (`eip155:8453`)
 - Lightweight SDK paths for Python and TypeScript
 
 ## Launch confidence
 
-- Real Base USDC payment verified.
+- No Base USDC payment has been verified in this repository.
 - Replay protection active.
 - Settlement ledger active.
 - ERC-8004 real identity pending.

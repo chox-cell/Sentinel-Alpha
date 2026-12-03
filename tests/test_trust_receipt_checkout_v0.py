@@ -6,8 +6,8 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 PILOT_HTML = REPO / "apps/website/pilot/trust-receipt.html"
-CHECKOUT_DOC = REPO / "docs/17_growth/TRUST_RECEIPT_CHECKOUT_V0.md"
-PLAYBOOK = REPO / "docs/17_growth/FIRST_REVENUE_PLAYBOOK.md"
+CHECKOUT_DOC = REPO / "docs/internal/17_growth/TRUST_RECEIPT_CHECKOUT_V0.md"
+PLAYBOOK = REPO / "docs/internal/17_growth/FIRST_REVENUE_PLAYBOOK.md"
 ENV_FILE = REPO / ".env"
 
 TREASURY = "0x3cf9C2E55485fF8DAFfb59c84a0fa7c03bDbAeaf"

@@ -1,7 +1,7 @@
 from pathlib import Path
 
 
-DOC = Path("docs/16_launch/BACKEND_DATA_PERSISTENCE_AUDIT.md")
+DOC = Path("docs/internal/16_launch/BACKEND_DATA_PERSISTENCE_AUDIT.md")
 
 
 def test_backend_data_persistence_audit_exists():

@@ -4,11 +4,11 @@ from pathlib import Path
 
 ENV_EXAMPLE = Path(".env.example")
 GITIGNORE = Path(".gitignore")
-ENV_POLICY = Path("docs/16_launch/ENV_SAFETY_POLICY.md")
-ACTIVATION_PLAN = Path("docs/16_launch/ABI_SOURCE_PROVIDER_ACTIVATION_PLAN.md")
-STRATEGY = Path("docs/16_launch/SENTINEL_DATA_PROVIDER_STRATEGY.md")
-GATE = Path("docs/16_launch/SENTINEL_PROVIDER_DECISION_GATE.md")
-CLAIMS = Path("docs/18_investor/CLAIMS_LEDGER.md")
+ENV_POLICY = Path("docs/internal/16_launch/ENV_SAFETY_POLICY.md")
+ACTIVATION_PLAN = Path("docs/internal/16_launch/ABI_SOURCE_PROVIDER_ACTIVATION_PLAN.md")
+STRATEGY = Path("docs/internal/16_launch/SENTINEL_DATA_PROVIDER_STRATEGY.md")
+GATE = Path("docs/internal/16_launch/SENTINEL_PROVIDER_DECISION_GATE.md")
+CLAIMS = Path("docs/internal/18_investor/CLAIMS_LEDGER.md")
 
 
 def _value_for(text: str, key: str) -> str | None:

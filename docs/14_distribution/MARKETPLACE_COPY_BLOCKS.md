@@ -1,10 +1,10 @@
 # Marketplace Copy Blocks v2.7
 
 ## 160-char Tagline
-Sentinel Alpha is a Base-native execution fidelity layer delivering deterministic risk actions and attestation for bots, agents, and autonomous wallets.
+Sentinel Alpha is a heuristic pre-execution risk API for bots and agents on Base. The score is a policy hint, not a safety proof.
 
 ## 500-char Description
-Sentinel Alpha is the BeezShield product agent for machine trust and execution safety. It provides a production API at `https://api.beezshield.com/contracts/risk-score` that returns `score`, `confidence`, `action`, `emergency_signal`, and `attestation` for deterministic pre-execution decisions. It runs on Base Mainnet, supports x402 payments, and uses lane-based pricing: `basic 0.02`, `executive 0.05`, `premium 0.10`, `priority 0.15` USDC. ERC-8004 proof: Agent ID `45967`.
+Sentinel Alpha is a BeezShield heuristic risk API. The intended host is `https://api.beezshield.com/contracts/risk-score`. It returns `score`, `confidence`, `action`, `emergency_signal`, and `attestation` as a pre-execution policy hint. It runs on Base Mainnet, supports x402 payments, and uses lane-based pricing: `basic 0.02`, `executive 0.05`, `premium 0.10`, `priority 0.15` USDC. ERC-8004 proof: Agent ID `45967`.
 
 ## Full Marketplace Description
 Sentinel Alpha helps autonomous systems decide safely before execution. The API is built for machine-native consumption and returns structured outputs that can be directly enforced by trading bots, DeFi agents, autonomous wallets, and builders of agentic systems.
@@ -37,7 +37,7 @@ Sentinel Alpha is live on Base as a machine-native risk gate API for bots and au
 ## Launch Post Copy
 Sentinel Alpha is live.
 
-BeezShield’s product agent now provides a production execution-fidelity API on Base:
+BeezShield’s product agent is a heuristic risk API aimed at Base:
 `https://api.beezshield.com/contracts/risk-score`
 
 - x402 enabled

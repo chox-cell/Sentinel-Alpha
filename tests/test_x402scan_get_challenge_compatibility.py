@@ -10,9 +10,9 @@ from apps.api.main import app
 from services.x402.payment import BASE_MAINNET_USDC_CONTRACT
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-PACK = REPO_ROOT / "docs/17_growth/X402_DIRECTORY_SUBMISSION_PACK.md"
-OUTREACH = REPO_ROOT / "docs/17_growth/OUTREACH_TRACKER.md"
-CLAIMS = REPO_ROOT / "docs/18_investor/CLAIMS_LEDGER.md"
+PACK = REPO_ROOT / "docs/internal/17_growth/X402_DIRECTORY_SUBMISSION_PACK.md"
+OUTREACH = REPO_ROOT / "docs/internal/17_growth/OUTREACH_TRACKER.md"
+CLAIMS = REPO_ROOT / "docs/internal/18_investor/CLAIMS_LEDGER.md"
 
 
 def _challenge_assertions(body: dict, *, pay_to: str, resource_url: str = "https://api.beezshield.com/contracts/risk-score") -> None:

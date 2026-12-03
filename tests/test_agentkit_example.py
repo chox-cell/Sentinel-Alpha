@@ -7,7 +7,7 @@ def test_agentkit_example_files_exist():
     assert (base / "README.md").exists()
     assert (base / ".env.example").exists()
     assert (base / "src" / "index.ts").exists()
-    assert Path("docs/16_launch/SENTINEL_AGENTKIT_EXAMPLE.md").exists()
+    assert Path("docs/internal/16_launch/SENTINEL_AGENTKIT_EXAMPLE.md").exists()
 
 
 def test_agentkit_example_code_and_safety():

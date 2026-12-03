@@ -1,6 +1,6 @@
 # Launch Post v1.7
 
-Sentinel Alpha is now prepared for marketplace submission as an Execution Fidelity Layer for Bots and Agents.
+Sentinel Alpha is a heuristic pre-execution risk API for bots and agents. It is pre-revenue.
 
 ## What is launching
 
@@ -13,7 +13,7 @@ Sentinel Alpha is now prepared for marketplace submission as an Execution Fideli
 
 ## Trust and safety notes
 
-- Real Base USDC payment verified.
+- No Base USDC payment has been verified in this repository.
 - Replay protection active.
 - Settlement ledger active.
 - ERC-8004 real identity pending.

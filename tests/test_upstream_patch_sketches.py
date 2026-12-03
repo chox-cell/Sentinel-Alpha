@@ -3,12 +3,12 @@ from pathlib import Path
 
 
 FILES = [
-    Path("docs/17_growth/upstream_patch_sketches/x402/README.md"),
-    Path("docs/17_growth/upstream_patch_sketches/x402/sentinel-risk-decision-example.md"),
-    Path("docs/17_growth/upstream_patch_sketches/agentkit/README.md"),
-    Path("docs/17_growth/upstream_patch_sketches/agentkit/sentinel-risk-check-action.ts"),
-    Path("docs/17_growth/upstream_patch_sketches/eliza/README.md"),
-    Path("docs/17_growth/upstream_patch_sketches/eliza/sentinel-risk-check-action.ts"),
+    Path("docs/internal/17_growth/upstream_patch_sketches/x402/README.md"),
+    Path("docs/internal/17_growth/upstream_patch_sketches/x402/sentinel-risk-decision-example.md"),
+    Path("docs/internal/17_growth/upstream_patch_sketches/agentkit/README.md"),
+    Path("docs/internal/17_growth/upstream_patch_sketches/agentkit/sentinel-risk-check-action.ts"),
+    Path("docs/internal/17_growth/upstream_patch_sketches/eliza/README.md"),
+    Path("docs/internal/17_growth/upstream_patch_sketches/eliza/sentinel-risk-check-action.ts"),
 ]
 
 
@@ -25,8 +25,8 @@ def test_issue_urls_present():
 
 
 def test_typescript_sketches_have_required_tokens():
-    agentkit = Path("docs/17_growth/upstream_patch_sketches/agentkit/sentinel-risk-check-action.ts").read_text(encoding="utf-8")
-    eliza = Path("docs/17_growth/upstream_patch_sketches/eliza/sentinel-risk-check-action.ts").read_text(encoding="utf-8")
+    agentkit = Path("docs/internal/17_growth/upstream_patch_sketches/agentkit/sentinel-risk-check-action.ts").read_text(encoding="utf-8")
+    eliza = Path("docs/internal/17_growth/upstream_patch_sketches/eliza/sentinel-risk-check-action.ts").read_text(encoding="utf-8")
     for text in (agentkit, eliza):
         lower = text.lower()
         assert "@beezshield/sentinel" in text

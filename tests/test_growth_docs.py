@@ -2,10 +2,10 @@ from pathlib import Path
 
 
 DOCS = [
-    Path("docs/17_growth/BUILDER_OUTREACH_PACK.md"),
-    Path("docs/17_growth/AGENTKIT_TARGETS.md"),
-    Path("docs/17_growth/GITHUB_ISSUE_TEMPLATE.md"),
-    Path("docs/17_growth/LAUNCH_POSTS.md"),
+    Path("docs/internal/17_growth/BUILDER_OUTREACH_PACK.md"),
+    Path("docs/internal/17_growth/AGENTKIT_TARGETS.md"),
+    Path("docs/internal/17_growth/GITHUB_ISSUE_TEMPLATE.md"),
+    Path("docs/internal/17_growth/LAUNCH_POSTS.md"),
 ]
 
 

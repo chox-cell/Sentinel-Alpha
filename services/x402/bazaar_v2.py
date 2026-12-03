@@ -12,7 +12,7 @@ from services.x402.payment import (
     _accepts_item_network,
     _usdc_amount_atomic_string,
 )
-from services.x402.payment_config import get_pricing_tiers
+from services.x402.payment_config import get_pay_to, get_pricing_tiers
 
 RISK_SCORE_V2_PATH = "/contracts/risk-score-v2"
 
@@ -29,10 +29,7 @@ def risk_score_v2_resource_public_url() -> str:
 
 
 def _treasury_pay_to() -> str:
-    return (
-        (os.getenv("X402_REVENUE_ADDRESS") or "").strip()
-        or (os.getenv("SENTINEL_TREASURY_WALLET") or "").strip()
-    )
+    return get_pay_to()
 
 
 _BAZAAR_PUBLIC_SITE = "https://beezshield.com"

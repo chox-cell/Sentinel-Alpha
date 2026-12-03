@@ -2,12 +2,12 @@ from pathlib import Path
 
 
 PACKS = [
-    Path("docs/17_growth/PR_DRAFT_PACK_X402.md"),
-    Path("docs/17_growth/PR_DRAFT_PACK_AGENTKIT.md"),
-    Path("docs/17_growth/PR_DRAFT_PACK_ELIZA.md"),
+    Path("docs/internal/17_growth/PR_DRAFT_PACK_X402.md"),
+    Path("docs/internal/17_growth/PR_DRAFT_PACK_AGENTKIT.md"),
+    Path("docs/internal/17_growth/PR_DRAFT_PACK_ELIZA.md"),
 ]
 
-TRACKER_DOC = Path("docs/17_growth/OUTREACH_TRACKER.md")
+TRACKER_DOC = Path("docs/internal/17_growth/OUTREACH_TRACKER.md")
 
 
 def test_pr_draft_pack_files_exist():

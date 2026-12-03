@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-DOC = Path("docs/00_project/BEEZSHIELD_AGENT_CONTROL_PLANE.md")
+DOC = Path("docs/internal/00_project/BEEZSHIELD_AGENT_CONTROL_PLANE.md")
 
 _REQUIRED_TERMS = [
     "Agent Action Control Plane",

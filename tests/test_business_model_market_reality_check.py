@@ -1,8 +1,8 @@
 from pathlib import Path
 
 
-DOC = Path("docs/18_investor/BUSINESS_MODEL_AND_MARKET_REALITY_CHECK.md")
-LEDGER = Path("docs/18_investor/CLAIMS_LEDGER.md")
+DOC = Path("docs/internal/18_investor/BUSINESS_MODEL_AND_MARKET_REALITY_CHECK.md")
+LEDGER = Path("docs/internal/18_investor/CLAIMS_LEDGER.md")
 
 
 def test_business_model_market_reality_required_phrases():

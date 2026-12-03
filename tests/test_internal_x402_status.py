@@ -8,7 +8,9 @@ def test_internal_x402_status_endpoint(monkeypatch):
     monkeypatch.setenv("CDP_PROJECT_ID", "project")
     monkeypatch.setenv("CDP_API_KEY_NAME", "name")
     monkeypatch.setenv("CDP_API_KEY_PRIVATE_KEY", "private")
-    monkeypatch.setenv("SENTINEL_TREASURY_WALLET", "0xabc")
+    monkeypatch.setenv("SENTINEL_TREASURY_WALLET", "0x1111111111111111111111111111111111111111")
+    monkeypatch.delenv("X402_PAY_TO", raising=False)
+    monkeypatch.delenv("X402_REVENUE_ADDRESS", raising=False)
     monkeypatch.setenv("X402_NETWORK", "base")
 
     client = TestClient(app)

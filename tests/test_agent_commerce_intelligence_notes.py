@@ -1,7 +1,7 @@
 from pathlib import Path
 
 
-DOC = Path("docs/18_investor/AGENT_COMMERCE_INTELLIGENCE_NOTES.md")
+DOC = Path("docs/internal/18_investor/AGENT_COMMERCE_INTELLIGENCE_NOTES.md")
 
 
 def test_agent_commerce_notes_exists():

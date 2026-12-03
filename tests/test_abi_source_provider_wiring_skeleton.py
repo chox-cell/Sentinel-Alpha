@@ -8,9 +8,9 @@ from services.scanner_engine.abi_source_provider_config import (
 )
 
 
-PLAN_DOC = Path("docs/16_launch/ABI_SOURCE_PROVIDER_ACTIVATION_PLAN.md")
-STRATEGY_DOC = Path("docs/16_launch/SENTINEL_DATA_PROVIDER_STRATEGY.md")
-CLAIMS_LEDGER = Path("docs/18_investor/CLAIMS_LEDGER.md")
+PLAN_DOC = Path("docs/internal/16_launch/ABI_SOURCE_PROVIDER_ACTIVATION_PLAN.md")
+STRATEGY_DOC = Path("docs/internal/16_launch/SENTINEL_DATA_PROVIDER_STRATEGY.md")
+CLAIMS_LEDGER = Path("docs/internal/18_investor/CLAIMS_LEDGER.md")
 
 
 def test_config_module_exists_and_default_is_disabled():

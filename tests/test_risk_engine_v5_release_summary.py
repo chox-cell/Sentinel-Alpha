@@ -1,7 +1,7 @@
 from pathlib import Path
 
 
-DOC = Path("docs/16_launch/SENTINEL_RISK_ENGINE_V5_RELEASE_SUMMARY.md")
+DOC = Path("docs/internal/16_launch/SENTINEL_RISK_ENGINE_V5_RELEASE_SUMMARY.md")
 
 
 def test_v5_release_summary_exists():

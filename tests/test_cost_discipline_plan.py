@@ -1,8 +1,8 @@
 from pathlib import Path
 
 
-PLAN = Path("docs/16_launch/COST_DISCIPLINE_PLAN.md")
-ROADMAP = Path("docs/16_launch/SENTINEL_RISK_ENGINE_V5_ROADMAP.md")
+PLAN = Path("docs/internal/16_launch/COST_DISCIPLINE_PLAN.md")
+ROADMAP = Path("docs/internal/16_launch/SENTINEL_RISK_ENGINE_V5_ROADMAP.md")
 
 
 def test_cost_discipline_docs_exist():

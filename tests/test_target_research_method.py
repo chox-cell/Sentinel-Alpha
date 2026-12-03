@@ -3,9 +3,9 @@
 import re
 from pathlib import Path
 
-METHOD = Path("docs/17_growth/TARGET_RESEARCH_METHOD.md")
-TARGETS = Path("docs/17_growth/FIRST_20_BUILDER_TARGETS.md")
-TRACKER = Path("docs/17_growth/OUTREACH_TRACKER.md")
+METHOD = Path("docs/internal/17_growth/TARGET_RESEARCH_METHOD.md")
+TARGETS = Path("docs/internal/17_growth/FIRST_20_BUILDER_TARGETS.md")
+TRACKER = Path("docs/internal/17_growth/OUTREACH_TRACKER.md")
 RESEARCH_FILES = [METHOD, TARGETS]
 
 

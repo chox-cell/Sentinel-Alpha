@@ -5,10 +5,10 @@ import re
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-PACKET = REPO / "docs/17_growth/REAWORKS_REVIEW_PACKET_001.md"
-FIXTURE = REPO / "docs/17_growth/fixtures/trust_receipt_reaworks_review_packet_001.redacted.json"
-SPEC = REPO / "docs/17_growth/TRUST_RECEIPT_V0_SPEC.md"
-PILOT_PACK = REPO / "docs/17_growth/TRUST_RECEIPT_PILOT_PACK.md"
+PACKET = REPO / "docs/internal/17_growth/REAWORKS_REVIEW_PACKET_001.md"
+FIXTURE = REPO / "docs/internal/17_growth/fixtures/trust_receipt_reaworks_review_packet_001.redacted.json"
+SPEC = REPO / "docs/internal/17_growth/TRUST_RECEIPT_V0_SPEC.md"
+PILOT_PACK = REPO / "docs/internal/17_growth/TRUST_RECEIPT_PILOT_PACK.md"
 
 REQUIRED = {
     "receipt_id",

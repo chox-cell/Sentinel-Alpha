@@ -2,7 +2,7 @@
 
 ## Positioning
 
-Sentinel Alpha is an execution fidelity layer for bots and agents. Integrate it before order execution to turn on-chain risk signals into machine actions.
+Sentinel Alpha is a heuristic pre-execution risk API for bots and agents. Call it before an action and treat the score as a policy hint, not a safety proof.
 
 ## Integration Flow
 

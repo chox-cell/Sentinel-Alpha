@@ -5,8 +5,8 @@ import re
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-DOC = REPO / "docs/17_growth/TRUST_RECEIPT_REAWORKS_PILOT.md"
-FIXTURE = REPO / "docs/17_growth/fixtures/trust_receipt_reaworks_pilot.redacted.json"
+DOC = REPO / "docs/internal/17_growth/TRUST_RECEIPT_REAWORKS_PILOT.md"
+FIXTURE = REPO / "docs/internal/17_growth/fixtures/trust_receipt_reaworks_pilot.redacted.json"
 
 REQUIRED = {
     "receipt_id",

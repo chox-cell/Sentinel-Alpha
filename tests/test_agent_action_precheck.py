@@ -14,7 +14,7 @@ from services.agent_action.precheck import (
 )
 from services.x402.payment import BASE_MAINNET_USDC_CONTRACT
 
-DOC = Path("docs/17_growth/AGENT_ACTION_PRECHECK_RESOURCE.md")
+DOC = Path("docs/internal/17_growth/AGENT_ACTION_PRECHECK_RESOURCE.md")
 
 ACTION_TYPES = (
     "payment",

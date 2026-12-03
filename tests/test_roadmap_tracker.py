@@ -1,7 +1,7 @@
 from pathlib import Path
 
 
-DOC = Path("docs/00_project/SENTINEL_ALPHA_ROADMAP_TRACKER.md")
+DOC = Path("docs/internal/00_project/SENTINEL_ALPHA_ROADMAP_TRACKER.md")
 
 
 def test_roadmap_tracker_exists():

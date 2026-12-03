@@ -10,7 +10,7 @@ def test_agent_discovery_files_exist():
         Path("apps/website/.well-known/x402.json"),
         Path("apps/website/robots.txt"),
         Path("apps/website/sitemap.xml"),
-        Path("docs/16_launch/AGENT_DISCOVERY_STRATEGY.md"),
+        Path("docs/internal/16_launch/AGENT_DISCOVERY_STRATEGY.md"),
     ]
     for path in required:
         assert path.exists()
@@ -56,7 +56,7 @@ def test_agent_discovery_has_no_secrets_and_no_false_claims():
         Path("apps/website/llms-full.txt"),
         Path("apps/website/.well-known/agent.json"),
         Path("apps/website/.well-known/x402.json"),
-        Path("docs/16_launch/AGENT_DISCOVERY_STRATEGY.md"),
+        Path("docs/internal/16_launch/AGENT_DISCOVERY_STRATEGY.md"),
     ]
     markers = [
         "BEGIN PRIVATE KEY",

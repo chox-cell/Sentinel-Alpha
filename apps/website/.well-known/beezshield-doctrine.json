@@ -33,8 +33,8 @@
     "claims profit-seeking B2B deal engine"
   ],
   "public_safe_claims": [
-    "Sentinel Alpha is a live pre-execution risk decision layer for onchain contracts and assets.",
-    "Some layers are live. Some are boundary-only. We say which is which.",
+    "Sentinel Alpha is a heuristic pre-execution risk API for onchain contracts and assets. It is pre-revenue.",
+    "Some layers run in this repo. Some are boundary-only stubs. Public copy says which is which.",
     "Trust Object Model is roadmap only.",
     "UCP/AP2 commerce context is roadmap only.",
     "Ema-Bee is a future commerce safety gate concept, not an execution/profit-seeking commerce bot."
