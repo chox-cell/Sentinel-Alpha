@@ -3,7 +3,7 @@
 ## Submission Snapshot
 
 - Product: `Sentinel Alpha`
-- Positioning: Execution Fidelity Layer for Bots and Agents
+- Positioning: Heuristic pre-execution risk API for bots and agents
 - Endpoint: `POST /contracts/risk-score`
 - Public base URL: `https://api.beezshield.com`
 - Payment: `x402` on Base (`eip155:8453`)
@@ -11,7 +11,7 @@
 
 ## Operational Assertions
 
-- Real Base USDC payment verified.
+- No Base USDC payment has been verified in this repository.
 - Replay protection active.
 - Settlement ledger active.
 - ERC-8004 real identity pending.

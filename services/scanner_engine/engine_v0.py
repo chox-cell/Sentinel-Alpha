@@ -10,6 +10,7 @@ from services.scanner_engine.local_bytecode_analyzer import analyze_bytecode_sig
 from services.scanner_engine.mempool_mev_boundary import analyze_mempool_mev_risk
 from services.scanner_engine.nft_zora_heuristics import analyze_nft_zora_risk
 from services.scanner_engine.risk_explanation import build_risk_explanation
+from services.scanner_engine.buy_sell_sim import simulate_buy_sell
 from services.scanner_engine.simulation_boundary import analyze_simulation_risk
 from services.scanner_engine.source_proxy_admin import analyze_source_proxy_admin
 from services.scanner_engine.chain_read_adapter import classify_account_type, get_chain_readiness
@@ -151,6 +152,29 @@ def analyzeContractRisk(input_data: dict) -> dict:
         config=simulation_config,
     )
     merged.update(source_proxy_admin.get("signal_flags", {}))
+    buy_sell = simulate_buy_sell(extracted["contract_address"], chain)
+    erc20 = dict(erc20)
+    erc20["buy_sell_simulation"] = buy_sell
+    erc20["honeypot_simulation_available"] = buy_sell["status"] == "ok"
+    erc20_flags = dict(erc20.get("signal_flags") or {})
+    erc20_flags["honeypot_simulation_unavailable"] = 0 if buy_sell["status"] == "ok" else 1
+    erc20["signal_flags"] = erc20_flags
+    if buy_sell["status"] == "ok":
+        simulation = dict(simulation)
+        simulation["buy_tax_bps"] = buy_sell["buy_tax_bps"]
+        simulation["sell_tax_bps"] = buy_sell["sell_tax_bps"]
+        simulation["honeypot"] = buy_sell["honeypot"]
+        simulation["honeypot_risk"] = "possible" if buy_sell["honeypot"] else "not_indicated"
+        simulation["simulation_available"] = True
+        simulation["simulation_mode"] = "eth_call_v2"
+        simulation["fallback_mode"] = False
+        simulation["buy_simulation_status"] = "failed" if buy_sell["honeypot"] else "passed"
+        simulation["sell_simulation_status"] = simulation["buy_simulation_status"]
+        notes = list(simulation.get("notes") or [])
+        notes.append(
+            "buy and sell tax come from one eth_call against a Uniswap V2 WETH pool. This is a simulation signal, not proof."
+        )
+        simulation["notes"] = notes
     merged.update(erc20.get("signal_flags", {}))
     merged.update(nft_zora.get("signal_flags", {}))
     merged.update(simulation.get("signal_flags", {}))

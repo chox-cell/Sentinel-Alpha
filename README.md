@@ -142,7 +142,15 @@ console.log(result);
 
 There is a static demo page at `apps/website/demo.html`. It is a fixture, not evidence of a live deployment. Illustrative rows, labeled as demo samples, are in `data/demo-risk-feed.json`.
 
+## Buy/sell simulation
+
+Set `SENTINEL_HONEYPOT_SIM_ENABLED=true` to probe a token against a Uniswap V2 WETH pool on Base with `eth_call`. No API key. If `BASE_RPC_URL` is empty, the probe uses `https://mainnet.base.org`. The response fields are `buy_tax_bps`, `sell_tax_bps`, and `honeypot` (`true`, `false`, or `null`). A missing pool or a dead RPC leaves `honeypot` null. A true flag means the simulated sell failed or a tax was at least 90 percent. It is not proof the token is or is not a honeypot.
+
 ## Deploy
+
+`DEPLOY.md` is the one-command path (`docker compose up --build -d`) plus Fly, Railway, Render, and a VPS. `docs/X402_LISTING.md` is how indexers find the 402. `python scripts/verify_x402_402.py --url http://localhost:8000` checks the challenge and does not pay.
+
+## Deploy hosts
 
 The API is a long-running ASGI process (`uvicorn apps.api.main:app`) plus Redis. It is not a Cloudflare Worker. Set `PUBLIC_BASE_URL` to the HTTPS origin callers will use. Put the variables from `.env.example` in the host's secret store. Never bake `.env` into an image.
 
@@ -179,7 +187,7 @@ These files are listing metadata checked into the repo. They are not a live upti
 - `marketplace-submission.json`
 - `identity-manifest.json`
 
-The identity code default is a local stub, `did:sentinel-alpha:local` (local DID active in the process, not a published DID document). The manifests record an ERC-8004 registration on Base, and the project is registered on 8004scan only as far as that public page goes. Agent ID: `45967`. URL: `https://8004scan.io/agents/base/45967`. Confirm that page before you rely on it. `marketplace-submission.json` uses the tagline "Heuristic pre-execution risk API for bots and agents" and sets `real_payment_verified` to false. Older drafts under `docs/14_distribution/` and `docs/internal/` may still say "execution fidelity" or that a payment was verified.
+The identity code default is a local stub, `did:sentinel-alpha:local` (local DID active in the process, not a published DID document). The manifests record an ERC-8004 registration on Base, and the project is registered on 8004scan only as far as that public page goes. Agent ID: `45967`. URL: `https://8004scan.io/agents/base/45967`. Confirm that page before you rely on it. `marketplace-submission.json` uses the tagline "Heuristic pre-execution risk API for bots and agents" and sets `real_payment_verified` to false. Older notes under `docs/internal/` may still say "execution fidelity". Do not paste those into a listing.
 
 Intended public URLs, currently down as noted above:
 

@@ -44,7 +44,7 @@ def test_marketplace_submission_docs_exist_and_include_required_claims():
     for doc in docs:
         assert doc.exists()
         text = doc.read_text(encoding="utf-8")
-        assert "Real Base USDC payment verified" in text
+        assert "No Base USDC payment has been verified in this repository" in text
         assert "Replay protection active" in text
         assert "Settlement ledger active" in text
         assert "ERC-8004 real identity pending" in text

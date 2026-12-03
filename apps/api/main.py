@@ -42,6 +42,7 @@ from services.dlq.dead_letter import DLQ_PATH, read_dlq
 from services.identity.identity_config import get_identity_status
 from services.identity.erc8004_adapter import get_erc8004_status
 from services.latency_shield.background import schedule_post_risk_tasks
+from services.x402.discovery import build_discovery_resources, build_well_known_x402
 from services.x402.payment_config import get_pay_to, get_payment_status, get_pricing_tiers
 from services.growth.public_status import (
     build_public_integration_status,
@@ -309,6 +310,23 @@ def public_integration_status():
 )
 def public_usage_metrics():
     return build_public_metrics_payload()
+
+
+def _public_origin(request: Request) -> str:
+    configured = (os.getenv("PUBLIC_BASE_URL") or "").strip()
+    if configured:
+        return configured.rstrip("/")
+    return str(request.base_url).rstrip("/")
+
+
+@app.get("/.well-known/x402", include_in_schema=False)
+def well_known_x402(request: Request):
+    return build_well_known_x402(_public_origin(request))
+
+
+@app.get("/discovery/resources", include_in_schema=False)
+def discovery_resources(request: Request):
+    return build_discovery_resources(_public_origin(request))
 
 
 @app.get("/health", include_in_schema=False)
