@@ -1,8 +1,8 @@
 from pathlib import Path
 
 
-ROADMAP = Path("docs/16_launch/SENTINEL_RISK_ENGINE_V5_ROADMAP.md")
-CLAIMS = Path("docs/18_investor/CLAIMS_LEDGER.md")
+ROADMAP = Path("docs/internal/16_launch/SENTINEL_RISK_ENGINE_V5_ROADMAP.md")
+CLAIMS = Path("docs/internal/18_investor/CLAIMS_LEDGER.md")
 
 
 def _between(text: str, start: str, end: str) -> str:

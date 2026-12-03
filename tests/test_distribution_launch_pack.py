@@ -2,9 +2,9 @@ from pathlib import Path
 
 
 def test_distribution_launch_docs_exist():
-    assert Path("docs/16_launch/DISTRIBUTION_LAUNCH_PACK.md").exists()
-    assert Path("docs/16_launch/OUTREACH_COPY.md").exists()
-    assert Path("docs/16_launch/LAUNCH_CHECKLIST.md").exists()
+    assert Path("docs/internal/16_launch/DISTRIBUTION_LAUNCH_PACK.md").exists()
+    assert Path("docs/internal/16_launch/OUTREACH_COPY.md").exists()
+    assert Path("docs/internal/16_launch/LAUNCH_CHECKLIST.md").exists()
 
 
 def test_readme_includes_live_links():
@@ -16,9 +16,9 @@ def test_readme_includes_live_links():
 
 def test_no_secrets_in_launch_docs():
     files = [
-        Path("docs/16_launch/DISTRIBUTION_LAUNCH_PACK.md"),
-        Path("docs/16_launch/OUTREACH_COPY.md"),
-        Path("docs/16_launch/LAUNCH_CHECKLIST.md"),
+        Path("docs/internal/16_launch/DISTRIBUTION_LAUNCH_PACK.md"),
+        Path("docs/internal/16_launch/OUTREACH_COPY.md"),
+        Path("docs/internal/16_launch/LAUNCH_CHECKLIST.md"),
     ]
     markers = [
         "BEGIN PRIVATE KEY",

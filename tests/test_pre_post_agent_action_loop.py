@@ -2,8 +2,8 @@ import hashlib
 from pathlib import Path
 
 
-DOC_LAUNCH = Path("docs/16_launch/SENTINEL_PRE_POST_AGENT_ACTION_LOOP.md")
-DOC_GROWTH = Path("docs/17_growth/PRE_POST_LOOP_REFERENCE_PATTERN.md")
+DOC_LAUNCH = Path("docs/internal/16_launch/SENTINEL_PRE_POST_AGENT_ACTION_LOOP.md")
+DOC_GROWTH = Path("docs/internal/17_growth/PRE_POST_LOOP_REFERENCE_PATTERN.md")
 SKETCH = Path("examples/agentkit-sentinel-provider/src/prePostLoopSketch.ts")
 
 

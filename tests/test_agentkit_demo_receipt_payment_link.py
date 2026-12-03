@@ -8,9 +8,9 @@ DEMO = ROOT / "src/demo.ts"
 ACTION = ROOT / "src/sentinelRiskCheckAction.ts"
 SAMPLE = ROOT / "examples/sample-output.json"
 README = ROOT / "README.md"
-DOC_PROTOTYPE = Path("docs/16_launch/SENTINEL_AGENTKIT_PROVIDER_PROTOTYPE.md")
-DOC_RECEIPT = Path("docs/16_launch/SENTINEL_DECISION_RECEIPT.md")
-DOC_TRUST = Path("docs/17_growth/AGENT_TRUST_LOOP_REFERENCE.md")
+DOC_PROTOTYPE = Path("docs/internal/16_launch/SENTINEL_AGENTKIT_PROVIDER_PROTOTYPE.md")
+DOC_RECEIPT = Path("docs/internal/16_launch/SENTINEL_DECISION_RECEIPT.md")
+DOC_TRUST = Path("docs/internal/17_growth/AGENT_TRUST_LOOP_REFERENCE.md")
 
 
 def test_demo_exists_and_includes_receipt_payment_link_fields():

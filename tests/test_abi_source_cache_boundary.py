@@ -10,8 +10,8 @@ from services.scanner_engine.abi_source_cache import (
 )
 
 
-STRATEGY_DOC = Path("docs/16_launch/SENTINEL_DATA_PROVIDER_STRATEGY.md")
-DB_PLAN_DOC = Path("docs/16_launch/SENTINEL_LOCAL_RISK_HISTORY_DB_PLAN.md")
+STRATEGY_DOC = Path("docs/internal/16_launch/SENTINEL_DATA_PROVIDER_STRATEGY.md")
+DB_PLAN_DOC = Path("docs/internal/16_launch/SENTINEL_LOCAL_RISK_HISTORY_DB_PLAN.md")
 MODULE_PATH = Path("services/scanner_engine/abi_source_cache.py")
 
 

@@ -7,9 +7,9 @@ from pathlib import Path
 MODULE_PATH = Path("services/scanner_engine/decision_receipt.py")
 SERVICE_PATH = Path("services/risk_service/service.py")
 SAMPLE_OUTPUT = Path("examples/agentkit-sentinel-provider/examples/sample-output.json")
-DOC_RECEIPT = Path("docs/16_launch/SENTINEL_DECISION_RECEIPT.md")
-DOC_TRUST_LOOP = Path("docs/17_growth/AGENT_TRUST_LOOP_REFERENCE.md")
-DOC_COMPOSABILITY = Path("docs/17_growth/COMPOSABILITY_REFERENCE_DRAFT.md")
+DOC_RECEIPT = Path("docs/internal/16_launch/SENTINEL_DECISION_RECEIPT.md")
+DOC_TRUST_LOOP = Path("docs/internal/17_growth/AGENT_TRUST_LOOP_REFERENCE.md")
+DOC_COMPOSABILITY = Path("docs/internal/17_growth/COMPOSABILITY_REFERENCE_DRAFT.md")
 
 
 def _load_module(path: Path, name: str):

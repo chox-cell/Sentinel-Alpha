@@ -5,11 +5,11 @@ import re
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-TRACKER = REPO / "docs/17_growth/OUTREACH_TRACKER.md"
-CLAIMS = REPO / "docs/18_investor/CLAIMS_LEDGER.md"
-ROADMAP = REPO / "docs/00_project/SENTINEL_ALPHA_ROADMAP_TRACKER.md"
-PACKET = REPO / "docs/17_growth/REAWORKS_REVIEW_PACKET_001.md"
-FIXTURE = REPO / "docs/17_growth/fixtures/trust_receipt_reaworks_review_packet_001.redacted.json"
+TRACKER = REPO / "docs/internal/17_growth/OUTREACH_TRACKER.md"
+CLAIMS = REPO / "docs/internal/18_investor/CLAIMS_LEDGER.md"
+ROADMAP = REPO / "docs/internal/00_project/SENTINEL_ALPHA_ROADMAP_TRACKER.md"
+PACKET = REPO / "docs/internal/17_growth/REAWORKS_REVIEW_PACKET_001.md"
+FIXTURE = REPO / "docs/internal/17_growth/fixtures/trust_receipt_reaworks_review_packet_001.redacted.json"
 
 _FORBIDDEN_UNVERIFIED = [
     "paid customer",

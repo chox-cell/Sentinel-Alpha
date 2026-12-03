@@ -9,9 +9,9 @@ from apps.api.main import app
 from services.growth.public_usage_metrics import reset_public_usage_metrics
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-FUNNEL = REPO_ROOT / "docs/17_growth/REVENUE_FUNNEL.md"
-COPY_BLOCKS = REPO_ROOT / "docs/17_growth/API_INTEGRATION_COPY_BLOCKS.md"
-AGENTIC = REPO_ROOT / "docs/17_growth/AGENTIC_MARKET_SUBMISSION_PACK.md"
+FUNNEL = REPO_ROOT / "docs/internal/17_growth/REVENUE_FUNNEL.md"
+COPY_BLOCKS = REPO_ROOT / "docs/internal/17_growth/API_INTEGRATION_COPY_BLOCKS.md"
+AGENTIC = REPO_ROOT / "docs/internal/17_growth/AGENTIC_MARKET_SUBMISSION_PACK.md"
 
 
 def test_public_status_shape():

@@ -3,8 +3,8 @@ from pathlib import Path
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-SCHEMA_DOC = REPO_ROOT / "docs/16_launch/ABI_SOURCE_PROVIDER_TRIAL_RESULT_SCHEMA.md"
-CLAIMS_LEDGER = REPO_ROOT / "docs/18_investor/CLAIMS_LEDGER.md"
+SCHEMA_DOC = REPO_ROOT / "docs/internal/16_launch/ABI_SOURCE_PROVIDER_TRIAL_RESULT_SCHEMA.md"
+CLAIMS_LEDGER = REPO_ROOT / "docs/internal/18_investor/CLAIMS_LEDGER.md"
 
 RESULT_FIELDS = [
     "result_version",

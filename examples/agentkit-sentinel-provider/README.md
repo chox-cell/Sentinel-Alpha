@@ -98,4 +98,4 @@ Boundaries:
 
 See:
 
-`docs/17_growth/AGENTKIT_SENTINEL_MINI_LANDING.md`
+`docs/internal/17_growth/AGENTKIT_SENTINEL_MINI_LANDING.md`

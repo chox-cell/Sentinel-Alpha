@@ -1,7 +1,7 @@
 from pathlib import Path
 
 
-DOC = Path("docs/16_launch/SENTINEL_DATA_PROVIDER_STRATEGY.md")
+DOC = Path("docs/internal/16_launch/SENTINEL_DATA_PROVIDER_STRATEGY.md")
 
 
 def test_data_provider_strategy_exists():

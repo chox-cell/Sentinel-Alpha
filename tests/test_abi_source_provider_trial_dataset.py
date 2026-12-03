@@ -4,8 +4,8 @@ from pathlib import Path
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-DATASET_DOC = REPO_ROOT / "docs/16_launch/ABI_SOURCE_PROVIDER_TRIAL_DATASET.md"
-CLAIMS_LEDGER = REPO_ROOT / "docs/18_investor/CLAIMS_LEDGER.md"
+DATASET_DOC = REPO_ROOT / "docs/internal/16_launch/ABI_SOURCE_PROVIDER_TRIAL_DATASET.md"
+CLAIMS_LEDGER = REPO_ROOT / "docs/internal/18_investor/CLAIMS_LEDGER.md"
 
 
 def test_dataset_doc_exists_and_core_content():

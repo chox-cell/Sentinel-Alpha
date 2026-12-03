@@ -6,9 +6,9 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 PILOT_HTML = REPO / "apps/website/pilot/trust-receipt.html"
-INTAKE_SCHEMA = REPO / "docs/17_growth/TRUST_RECEIPT_PILOT_INTAKE_SCHEMA.md"
-PLAYBOOK = REPO / "docs/17_growth/FIRST_REVENUE_PLAYBOOK.md"
-BUYER_FIXTURE = REPO / "docs/17_growth/fixtures/trust_receipt_buyer_pilot_sample.redacted.json"
+INTAKE_SCHEMA = REPO / "docs/internal/17_growth/TRUST_RECEIPT_PILOT_INTAKE_SCHEMA.md"
+PLAYBOOK = REPO / "docs/internal/17_growth/FIRST_REVENUE_PLAYBOOK.md"
+BUYER_FIXTURE = REPO / "docs/internal/17_growth/fixtures/trust_receipt_buyer_pilot_sample.redacted.json"
 
 _INTAKE_FIELDS = [
     "contact",

@@ -62,9 +62,7 @@ def build_readiness_report() -> dict:
     treasury_wallet = (env.get("SENTINEL_TREASURY_WALLET") or "").strip()
     agent_wallet = (env.get("AGENT_WALLET_ADDRESS") or "").strip()
 
-    treasury_configured = bool(
-        revenue_wallet or treasury_wallet
-    )
+    treasury_configured = bool(payment_status.get("pay_to_valid"))
     wallet_address_configured = bool(agent_wallet or treasury_wallet or revenue_wallet)
     x402_enabled = _env_bool(env, "X402_ENABLED", default=False)
 

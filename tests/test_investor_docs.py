@@ -2,9 +2,9 @@ from pathlib import Path
 
 
 DOCS = [
-    Path("docs/18_investor/SENTINEL_ALPHA_INVESTOR_THESIS.md"),
-    Path("docs/18_investor/TECHNICAL_ACQUISITION_PITCH.md"),
-    Path("docs/18_investor/CLAIMS_LEDGER.md"),
+    Path("docs/internal/18_investor/SENTINEL_ALPHA_INVESTOR_THESIS.md"),
+    Path("docs/internal/18_investor/TECHNICAL_ACQUISITION_PITCH.md"),
+    Path("docs/internal/18_investor/CLAIMS_LEDGER.md"),
 ]
 
 

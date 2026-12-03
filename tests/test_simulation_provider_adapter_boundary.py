@@ -9,8 +9,8 @@ from services.scanner_engine.simulation_provider_adapter import (
 )
 
 
-DATA_STRATEGY = Path("docs/16_launch/SENTINEL_DATA_PROVIDER_STRATEGY.md")
-V5_ROADMAP = Path("docs/16_launch/SENTINEL_RISK_ENGINE_V5_ROADMAP.md")
+DATA_STRATEGY = Path("docs/internal/16_launch/SENTINEL_DATA_PROVIDER_STRATEGY.md")
+V5_ROADMAP = Path("docs/internal/16_launch/SENTINEL_RISK_ENGINE_V5_ROADMAP.md")
 
 
 def test_default_provider_disabled_and_no_keys_required():

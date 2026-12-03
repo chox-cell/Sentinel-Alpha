@@ -11,7 +11,7 @@ from services.x402.bazaar_v2 import bazaar_brand_metadata
 INDEX = Path("apps/website/index.html")
 MANIFEST = Path("apps/website/site.webmanifest")
 LOGO_SVG = Path("apps/website/brand/beezshield-logo.svg")
-GROWTH_DIR = Path("docs/17_growth")
+GROWTH_DIR = Path("docs/internal/17_growth")
 OUTREACH_COPY = GROWTH_DIR / "COMMUNITY_OUTREACH_COPY_BLOCKS.md"
 AGENTIC_PACK = GROWTH_DIR / "AGENTIC_MARKET_SUBMISSION_PACK.md"
 MARKETPLACE_STATUS = GROWTH_DIR / "MARKETPLACE_DIRECTORY_STATUS.md"

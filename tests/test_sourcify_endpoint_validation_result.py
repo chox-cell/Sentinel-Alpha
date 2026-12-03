@@ -6,8 +6,8 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 REPORT_JSON = REPO_ROOT / "reports/provider_trials/sourcify_endpoint_validation.v11.4.json"
 REPORT_MD = REPO_ROOT / "reports/provider_trials/sourcify_endpoint_validation.v11.4.md"
-APPROVAL = REPO_ROOT / "docs/16_launch/ABI_SOURCE_PROVIDER_TRIAL_APPROVAL_RECORD.md"
-CLAIMS = REPO_ROOT / "docs/18_investor/CLAIMS_LEDGER.md"
+APPROVAL = REPO_ROOT / "docs/internal/16_launch/ABI_SOURCE_PROVIDER_TRIAL_APPROVAL_RECORD.md"
+CLAIMS = REPO_ROOT / "docs/internal/18_investor/CLAIMS_LEDGER.md"
 
 
 def test_endpoint_validation_json_exists_and_matches_required_posture():

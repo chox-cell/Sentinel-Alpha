@@ -2,13 +2,13 @@ import hashlib
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-PIVOT = REPO_ROOT / "docs/16_launch/ABI_SOURCE_PROVIDER_PIVOT_REVIEW.md"
-RUNBOOK = REPO_ROOT / "docs/16_launch/ABI_SOURCE_PROVIDER_TRIAL_RUNBOOK.md"
-APPROVAL = REPO_ROOT / "docs/16_launch/ABI_SOURCE_PROVIDER_TRIAL_APPROVAL_RECORD.md"
-CLAIMS = REPO_ROOT / "docs/18_investor/CLAIMS_LEDGER.md"
-TRIAL_PLAN = REPO_ROOT / "docs/16_launch/ABI_SOURCE_PROVIDER_TRIAL_PLAN.md"
-STRATEGY = REPO_ROOT / "docs/16_launch/SENTINEL_DATA_PROVIDER_STRATEGY.md"
-CORRECTION = REPO_ROOT / "docs/16_launch/SOURCIFY_ENDPOINT_CORRECTION_PLAN.md"
+PIVOT = REPO_ROOT / "docs/internal/16_launch/ABI_SOURCE_PROVIDER_PIVOT_REVIEW.md"
+RUNBOOK = REPO_ROOT / "docs/internal/16_launch/ABI_SOURCE_PROVIDER_TRIAL_RUNBOOK.md"
+APPROVAL = REPO_ROOT / "docs/internal/16_launch/ABI_SOURCE_PROVIDER_TRIAL_APPROVAL_RECORD.md"
+CLAIMS = REPO_ROOT / "docs/internal/18_investor/CLAIMS_LEDGER.md"
+TRIAL_PLAN = REPO_ROOT / "docs/internal/16_launch/ABI_SOURCE_PROVIDER_TRIAL_PLAN.md"
+STRATEGY = REPO_ROOT / "docs/internal/16_launch/SENTINEL_DATA_PROVIDER_STRATEGY.md"
+CORRECTION = REPO_ROOT / "docs/internal/16_launch/SOURCIFY_ENDPOINT_CORRECTION_PLAN.md"
 
 
 def test_pivot_review_doc_exists_and_covers_evidence():

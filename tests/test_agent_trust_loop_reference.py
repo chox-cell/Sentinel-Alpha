@@ -2,7 +2,7 @@ import hashlib
 from pathlib import Path
 
 
-DOC = Path("docs/17_growth/AGENT_TRUST_LOOP_REFERENCE.md")
+DOC = Path("docs/internal/17_growth/AGENT_TRUST_LOOP_REFERENCE.md")
 
 
 def test_doc_exists_and_required_content():

@@ -2,8 +2,8 @@ import hashlib
 from pathlib import Path
 
 
-PACK_DOC = Path("docs/17_growth/OUTREACH_TARGET_VERIFICATION_PACK.md")
-TRACKER_DOC = Path("docs/17_growth/OUTREACH_TRACKER.md")
+PACK_DOC = Path("docs/internal/17_growth/OUTREACH_TARGET_VERIFICATION_PACK.md")
+TRACKER_DOC = Path("docs/internal/17_growth/OUTREACH_TRACKER.md")
 
 
 def _table_rows(text: str) -> list[list[str]]:

@@ -10,9 +10,9 @@ _NEGATION = re.compile(
 )
 
 REPO = Path(__file__).resolve().parents[1]
-SPEC = REPO / "docs/17_growth/TRUST_RECEIPT_V0_SPEC.md"
-PACK = REPO / "docs/17_growth/TRUST_RECEIPT_PILOT_PACK.md"
-FIXTURE = REPO / "docs/17_growth/fixtures/trust_receipt_v0.redacted.sample.json"
+SPEC = REPO / "docs/internal/17_growth/TRUST_RECEIPT_V0_SPEC.md"
+PACK = REPO / "docs/internal/17_growth/TRUST_RECEIPT_PILOT_PACK.md"
+FIXTURE = REPO / "docs/internal/17_growth/fixtures/trust_receipt_v0.redacted.sample.json"
 
 REQUIRED_TOP_LEVEL = {
     "receipt_version",
@@ -184,7 +184,7 @@ def test_fixture_reputation_axis_optional_unknown():
     rep = data.get("reputation_axis")
     assert rep is not None
     assert rep.get("verdict") == "unknown" or rep.get("unavailable_behavior") == "unknown"
-    claims = (REPO / "docs/18_investor/CLAIMS_LEDGER.md").read_text(encoding="utf-8")
+    claims = (REPO / "docs/internal/18_investor/CLAIMS_LEDGER.md").read_text(encoding="utf-8")
     assert "Trust Receipt v0 layer composition" in claims
     assert "does not replace" in claims.lower() or "replacing" in claims.lower()
 

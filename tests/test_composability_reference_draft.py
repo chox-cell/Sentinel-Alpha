@@ -2,7 +2,7 @@ import hashlib
 from pathlib import Path
 
 
-DOC = Path("docs/17_growth/COMPOSABILITY_REFERENCE_DRAFT.md")
+DOC = Path("docs/internal/17_growth/COMPOSABILITY_REFERENCE_DRAFT.md")
 SKETCH = Path("examples/agentkit-sentinel-provider/src/prePostLoopSketch.ts")
 
 

@@ -5,9 +5,8 @@ def test_readme_has_public_repo_hardening_requirements():
     readme = Path("README.md").read_text(encoding="utf-8")
     assert "https://api.beezshield.com/contracts/risk-score" in readme
     assert "BeezShield" in readme
-    assert "Product/agent: `Sentinel Alpha`" in readme
-    assert "Verified production payment proof" in readme
-    assert "ERC-8004 Identity" in readme
+    assert "Sentinel Alpha" in readme
+    assert "pre-revenue" in readme.lower()
     assert "Agent ID: `45967`" in readme
     assert "https://8004scan.io/agents/base/45967" in readme
     assert "placeholders" in readme

@@ -2,7 +2,7 @@ from pathlib import Path
 
 
 def test_builder_handoff_doc_exists():
-    assert Path("docs/16_launch/BUILDER_HANDOFF_PACK.md").exists()
+    assert Path("docs/internal/16_launch/BUILDER_HANDOFF_PACK.md").exists()
 
 
 def test_website_has_builder_handoff_elements():
@@ -15,12 +15,13 @@ def test_website_has_builder_handoff_elements():
 
 def test_readme_has_builder_handoff_section():
     readme = Path("README.md").read_text(encoding="utf-8")
-    assert "Builder Handoff" in readme
+    assert "sdk/python/" in readme
+    assert "docs/14_distribution/BOT_INTEGRATION_GUIDE.md" in readme
 
 
 def test_no_secrets_or_fake_live_protocol_claims():
     files = [
-        Path("docs/16_launch/BUILDER_HANDOFF_PACK.md"),
+        Path("docs/internal/16_launch/BUILDER_HANDOFF_PACK.md"),
         Path("apps/website/index.html"),
         Path("README.md"),
     ]

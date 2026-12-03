@@ -5,6 +5,14 @@ import pytest
 
 
 @pytest.fixture(autouse=True)
+def _sentinel_in_memory_redis(monkeypatch):
+    """Keep the suite off a real Redis server. Docker Compose uses Redis in the API container."""
+    import services.cache.redis_client as redis_client
+
+    monkeypatch.setattr(redis_client, "r", _DummyRedisClient())
+
+
+@pytest.fixture(autouse=True)
 def _sentinel_stable_demo_payment_env(monkeypatch):
     """
     `apps/api/main.py` loads `.env` at import time; local checkouts may set

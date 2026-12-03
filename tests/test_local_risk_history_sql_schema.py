@@ -3,7 +3,7 @@ from pathlib import Path
 
 
 SCHEMA = Path("db/schema/local_risk_history_v1.sql")
-PLAN_DOC = Path("docs/16_launch/SENTINEL_LOCAL_RISK_HISTORY_DB_PLAN.md")
+PLAN_DOC = Path("docs/internal/16_launch/SENTINEL_LOCAL_RISK_HISTORY_DB_PLAN.md")
 
 
 def test_schema_file_exists_and_has_required_tables():

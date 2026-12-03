@@ -2,7 +2,7 @@ import hashlib
 from pathlib import Path
 
 
-LANDING = Path("docs/17_growth/AGENTKIT_SENTINEL_MINI_LANDING.md")
+LANDING = Path("docs/internal/17_growth/AGENTKIT_SENTINEL_MINI_LANDING.md")
 README = Path("examples/agentkit-sentinel-provider/README.md")
 
 

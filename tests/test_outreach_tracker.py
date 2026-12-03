@@ -3,9 +3,9 @@
 import re
 from pathlib import Path
 
-TRACKER = Path("docs/17_growth/OUTREACH_TRACKER.md")
-TARGETS = Path("docs/17_growth/FIRST_20_BUILDER_TARGETS.md")
-RULES = Path("docs/17_growth/OUTREACH_OPERATING_RULES.md")
+TRACKER = Path("docs/internal/17_growth/OUTREACH_TRACKER.md")
+TARGETS = Path("docs/internal/17_growth/FIRST_20_BUILDER_TARGETS.md")
+RULES = Path("docs/internal/17_growth/OUTREACH_OPERATING_RULES.md")
 FILES = [TRACKER, TARGETS, RULES]
 
 

@@ -42,7 +42,7 @@ from services.dlq.dead_letter import DLQ_PATH, read_dlq
 from services.identity.identity_config import get_identity_status
 from services.identity.erc8004_adapter import get_erc8004_status
 from services.latency_shield.background import schedule_post_risk_tasks
-from services.x402.payment_config import get_payment_status, get_pricing_tiers
+from services.x402.payment_config import get_pay_to, get_payment_status, get_pricing_tiers
 from services.growth.public_status import (
     build_public_integration_status,
     build_public_metrics_payload,
@@ -313,10 +313,18 @@ def public_usage_metrics():
 
 @app.get("/health", include_in_schema=False)
 def health():
+    payment_status = get_payment_status()
     return {
         "ok": True,
         "service": "Sentinel Alpha",
         "env": os.getenv("APP_ENV", "dev"),
+        "x402": {
+            "payment_mode": payment_status["payment_mode"],
+            "enabled": payment_status["x402_enabled"],
+            "pay_to_valid": payment_status["pay_to_valid"],
+            "pricing_valid": payment_status["pricing_valid"],
+            "config_errors": payment_status["config_errors"],
+        },
     }
 
 
@@ -822,10 +830,7 @@ def internal_x402_challenge(lane: str = "basic"):
 def internal_x402_verification_status():
     onchain_verify = (os.getenv("X402_ONCHAIN_VERIFY", "false") or "false").strip().lower() in {"1", "true", "yes", "on"}
     network = (os.getenv("X402_NETWORK", "base") or "base").strip().lower() or "base"
-    treasury = (
-        (os.getenv("X402_REVENUE_ADDRESS") or "").strip()
-        or (os.getenv("SENTINEL_TREASURY_WALLET") or "").strip()
-    )
+    treasury = get_pay_to()
     return {
         "onchain_verify_enabled": onchain_verify,
         "accepted_payment_format": "tx:0x<64_hex_chars>",

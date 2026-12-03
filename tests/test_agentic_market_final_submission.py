@@ -42,16 +42,17 @@ def test_marketplace_submission_final_fields():
 
 def test_readme_marketplace_discovery_and_no_fake_claims():
     readme = Path("README.md").read_text(encoding="utf-8")
-    assert "Marketplace / Discovery" in readme
-    assert "Agentic Market submission-ready" in readme
-    assert "ERC-8004 registered" in readme
+    assert "Identity and discovery files" in readme
+    assert "agentic-market.json" in readme
+    assert "ERC-8004" in readme
     assert "https://8004scan.io/agents/base/45967" in readme
     assert "https://api.beezshield.com/contracts/risk-score" in readme
-    assert "x402 enabled" in readme
-    assert "basic 0.02" in readme
-    assert "executive 0.05" in readme
-    assert "premium 0.10" in readme
-    assert "priority 0.15" in readme
+    assert "x402" in readme.lower()
+    assert "`basic`: `0.02`" in readme
+    assert "`executive`: `0.05`" in readme
+    assert "`premium`: `0.10`" in readme
+    assert "`priority`: `0.15`" in readme
+    assert "pre-revenue" in readme.lower()
 
     lowered = readme.lower()
     assert "mcp support" not in lowered

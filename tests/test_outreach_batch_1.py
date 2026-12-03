@@ -2,8 +2,8 @@ import hashlib
 from pathlib import Path
 
 
-BATCH_DOC = Path("docs/17_growth/OUTREACH_BATCH_1.md")
-TRACKER_DOC = Path("docs/17_growth/OUTREACH_TRACKER.md")
+BATCH_DOC = Path("docs/internal/17_growth/OUTREACH_BATCH_1.md")
+TRACKER_DOC = Path("docs/internal/17_growth/OUTREACH_TRACKER.md")
 
 
 def test_outreach_batch_doc_exists_and_required_content():

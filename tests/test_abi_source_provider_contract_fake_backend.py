@@ -4,8 +4,8 @@ from pathlib import Path
 from services.scanner_engine.abi_source_adapter import analyze_abi_source_status
 
 
-PLAN_DOC = Path("docs/16_launch/ABI_SOURCE_PROVIDER_ACTIVATION_PLAN.md")
-STRATEGY_DOC = Path("docs/16_launch/SENTINEL_DATA_PROVIDER_STRATEGY.md")
+PLAN_DOC = Path("docs/internal/16_launch/ABI_SOURCE_PROVIDER_ACTIVATION_PLAN.md")
+STRATEGY_DOC = Path("docs/internal/16_launch/SENTINEL_DATA_PROVIDER_STRATEGY.md")
 
 
 def _run_fake_scenario(scenario: str) -> dict:

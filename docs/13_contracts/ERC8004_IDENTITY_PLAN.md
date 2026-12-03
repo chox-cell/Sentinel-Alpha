@@ -32,5 +32,5 @@ Plan the upgrade from local stub identity (`did:sentinel-alpha:local`) to real E
 ## References
 
 - Root artifact: `identity-manifest.json`
-- Prompt: `docs/17_prompts/ERC8004_IDENTITY.md`
+- Prompt: `docs/internal/17_prompts/ERC8004_IDENTITY.md`
 - Attestation alignment: `docs/13_contracts/ATTESTATION_UPGRADE_PLAN.md`

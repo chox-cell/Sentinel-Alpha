@@ -98,9 +98,9 @@ Outreach Copy
 Sentinel Alpha is live on Base with x402 support and ERC-8004 identity. Builders can integrate the API to enforce machine trust policies before autonomous execution.
 
 Docs Links
-- Distribution launch: https://github.com/chox-cell/Sentinel-Alpha/blob/main/docs/16_launch/DISTRIBUTION_LAUNCH_PACK.md
-- Clean distribution engine: https://github.com/chox-cell/Sentinel-Alpha/blob/main/docs/16_launch/CLEAN_DISTRIBUTION_ENGINE.md
-- Risk feed strategy: https://github.com/chox-cell/Sentinel-Alpha/blob/main/docs/16_launch/RISK_FEED_STRATEGY.md
-- Clean outreach copy: https://github.com/chox-cell/Sentinel-Alpha/blob/main/docs/16_launch/CLEAN_OUTREACH_COPY.md
-- Revenue playbook: https://github.com/chox-cell/Sentinel-Alpha/blob/main/docs/16_launch/REVENUE_PLAYBOOK.md
-- Builder handoff pack: https://github.com/chox-cell/Sentinel-Alpha/blob/main/docs/16_launch/BUILDER_HANDOFF_PACK.md
+- Distribution launch: https://github.com/chox-cell/Sentinel-Alpha/blob/main/docs/internal/16_launch/DISTRIBUTION_LAUNCH_PACK.md
+- Clean distribution engine: https://github.com/chox-cell/Sentinel-Alpha/blob/main/docs/internal/16_launch/CLEAN_DISTRIBUTION_ENGINE.md
+- Risk feed strategy: https://github.com/chox-cell/Sentinel-Alpha/blob/main/docs/internal/16_launch/RISK_FEED_STRATEGY.md
+- Clean outreach copy: https://github.com/chox-cell/Sentinel-Alpha/blob/main/docs/internal/16_launch/CLEAN_OUTREACH_COPY.md
+- Revenue playbook: https://github.com/chox-cell/Sentinel-Alpha/blob/main/docs/internal/16_launch/REVENUE_PLAYBOOK.md
+- Builder handoff pack: https://github.com/chox-cell/Sentinel-Alpha/blob/main/docs/internal/16_launch/BUILDER_HANDOFF_PACK.md

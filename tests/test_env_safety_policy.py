@@ -3,7 +3,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 GITIGNORE = REPO_ROOT / ".gitignore"
-POLICY_DOC = REPO_ROOT / "docs/16_launch/ENV_SAFETY_POLICY.md"
+POLICY_DOC = REPO_ROOT / "docs/internal/16_launch/ENV_SAFETY_POLICY.md"
 
 
 def test_env_is_gitignored():
