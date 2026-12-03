@@ -11,7 +11,7 @@ def test_agentic_market_manifest_required_values():
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
 
     assert manifest["name"] == "Sentinel Alpha"
-    assert manifest["category"] == "execution_fidelity_layer"
+    assert manifest["category"] == "heuristic_risk_api"
     assert manifest["endpoint"] == "/contracts/risk-score"
     assert manifest["pricing_tiers"] == {
         "basic": "0.02",

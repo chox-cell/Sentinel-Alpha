@@ -13,8 +13,8 @@ def test_mit_license_exists_and_not_placeholder():
 def test_marketplace_submission_final_fields():
     data = json.loads(Path("marketplace-submission.json").read_text(encoding="utf-8"))
     assert data["name"] == "Sentinel Alpha"
-    assert data["tagline"] == "Execution Fidelity Layer for Bots and Agents"
-    assert data["category"] == "execution_fidelity_layer"
+    assert data["tagline"] == "Heuristic pre-execution risk API for bots and agents"
+    assert data["category"] == "heuristic_risk_api"
     assert data["public_base_url"] == "https://api.beezshield.com"
     assert data["endpoint"] == "/contracts/risk-score"
     assert data["payment_method"] == "x402"
@@ -31,7 +31,7 @@ def test_marketplace_submission_final_fields():
     assert data["identity_status"] == "erc8004_registered"
     assert data["erc8004_agent_id"] == "45967"
     assert data["erc8004_url"] == "https://8004scan.io/agents/base/45967"
-    assert data["real_payment_verified"] is True
+    assert data["real_payment_verified"] is False
     assert data["supported_chains"] == ["base"]
     assert data["outputs"] == ["score", "confidence", "action", "emergency_signal", "attestation"]
     assert data["sdk"] == {

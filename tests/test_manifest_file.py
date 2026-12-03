@@ -7,7 +7,7 @@ def test_manifest_file_has_required_hardened_fields():
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
 
     assert manifest["name"] == "Sentinel Alpha"
-    assert manifest["category"] == "execution_fidelity_layer"
+    assert manifest["category"] == "heuristic_risk_api"
     assert manifest["engine"] == "Mycelium Engine"
     assert manifest["agent_system"] == "Sentinel Cells"
     assert manifest["primary_endpoint"] == "/contracts/risk-score"

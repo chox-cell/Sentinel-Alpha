@@ -1,6 +1,6 @@
 {
   "name": "Sentinel Alpha",
-  "category": "execution_fidelity_layer",
+  "category": "heuristic_risk_api",
   "public_base_url": "https://api.beezshield.com",
   "endpoint": "/contracts/risk-score",
   "pricing_tiers": {

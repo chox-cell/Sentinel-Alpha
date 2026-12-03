@@ -1,7 +1,7 @@
 BeezShield / Sentinel Alpha - Full Agent Discovery Profile
 
 Full Product Explanation
-BeezShield is the umbrella brand for machine trust infrastructure. Sentinel Alpha is the live product agent focused on execution fidelity for autonomous systems. It provides deterministic risk signals that help bots and agents decide whether to proceed, reduce exposure, review, or stop execution.
+BeezShield is the umbrella brand. Sentinel Alpha is a heuristic pre-execution risk API for bots and agents. Scores come from local bytecode and token heuristics and are a policy hook, not proof that a contract is safe.
 
 Live links:
 - Website: https://beezshield.com
@@ -82,8 +82,8 @@ Integration Notes
 Guardian Doctrine
 - BeezShield builds guardians, not traders.
 - Autonomous agents should not execute blind.
-- Sentinel Alpha is a live pre-execution risk decision layer for onchain contracts and assets.
-- Some layers are live and some are boundary-only; public wording must state which is which.
+- Sentinel Alpha is a heuristic pre-execution risk API for onchain contracts and assets. It is pre-revenue.
+- Some layers run in this repo and some are boundary-only stubs; public wording says which is which.
 - Trust Object Model is roadmap only.
 - UCP/AP2 commerce context is roadmap only.
 - Ema-Bee is a future commerce safety gate concept, not an execution/profit-seeking commerce bot.
@@ -92,10 +92,10 @@ Guardian Doctrine
 - No claim of prompt-injection prevention.
 
 Marketplace Copy
-Sentinel Alpha is BeezShield's execution fidelity layer for autonomous agents. It delivers deterministic pre-execution risk decisions through a production API, supports x402 payments on Base, and publishes public ERC-8004 identity proof on 8004scan.
+Sentinel Alpha is BeezShield's heuristic pre-execution risk API for agents. It scores a contract from local bytecode and token heuristics, can charge per call with x402 on Base when a receiver is configured, and records ERC-8004 agent 45967. It is pre-revenue. A score is not a safety guarantee.
 
 Outreach Copy
-Sentinel Alpha is live on Base with x402 support and ERC-8004 identity. Builders can integrate the API to enforce machine trust policies before autonomous execution.
+Sentinel Alpha is a heuristic risk API aimed at Base, with x402 lane prices and ERC-8004 agent 45967. The public API host is not currently serving. Integrate against a deployment you run.
 
 Docs Links
 - Distribution launch: https://github.com/chox-cell/Sentinel-Alpha/blob/main/docs/internal/16_launch/DISTRIBUTION_LAUNCH_PACK.md

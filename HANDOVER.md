@@ -93,7 +93,7 @@ Nothing in git is enough to operate the public host. The seller has to hand thes
 - With `X402_ONCHAIN_VERIFY=false`, any well-formed hash is treated as an unverified payment. Do not count that as revenue.
 - `real_payments_enabled` still expects CDP project and key fields even though the receipt verifier does not call CDP.
 - Public demo and API hosts are down until redeployed. README claims must stay aligned with that.
-- `marketplace-submission.json`, `agentic-market.json`, and parts of `apps/website/` still use stronger marketing language ("execution fidelity", production payment proof). The README is the buyer-facing description. Edit the JSON and the site before a new listing.
+- Listing JSON and `apps/website/` now describe a heuristic risk API and set `real_payment_verified` to false. Older drafts under `docs/14_distribution/` and `docs/internal/` may still say "execution fidelity" or that a production payment was verified. Do not paste those into a new listing.
 - `docs/internal/` tests assert on historical prose. Moving the files kept those tests, and it did not make the prose true.
 - Cache, rate limit, and replay state are local to one process (Redis for cache; JSONL files for replay). More than one API replica will not share replay protection unless those files, or a replacement store, are shared.
 - Chain coverage that is actually wired is Base. Other chains are not a supported read path.
@@ -104,7 +104,7 @@ Nothing in git is enough to operate the public host. The seller has to hand thes
 1. Redeploy the API and website, point `api.beezshield.com` at an origin that answers `/health`, and confirm a 402 from `/contracts/risk-score` whose `payTo` is the buyer's address.
 2. Send one small Base USDC payment using `docs/X402_PAYMENTS.md`, with `X402_ONCHAIN_VERIFY=true`, and keep the tx hash as the first real receipt. Do this after the domain works, not from this repository's CI.
 3. Put replay and settlement state in Redis or Postgres before running more than one API instance.
-4. Drop or rewrite listing copy that says the service is an execution-fidelity product or that a production payment is already verified.
+4. Rewrite `docs/14_distribution/` before a new marketplace submission. Those drafts still use the old execution-fidelity wording. The JSON listings and website already use the heuristic-risk-API wording.
 5. Protect `/internal/*` and replace the placeholder security contact.
 6. If buyers want stronger risk signals, that is new work: a real simulator, a source-code provider with an API key, and an evaluation set. The current engine should keep saying when it is in fallback mode.
 

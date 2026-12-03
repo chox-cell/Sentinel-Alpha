@@ -21,7 +21,7 @@ def test_public_status_shape():
     assert r.status_code == 200
     body = r.json()
     assert body["service"] == "BeezShield Sentinel Alpha"
-    assert body["api_status"] == "live"
+    assert body["api_status"] == "pre-revenue"
     assert body["x402_resource"] == "/contracts/risk-score"
     assert body["x402scan_registered"] is True
     assert body["payment_network"] == "base"

@@ -22,7 +22,7 @@ def test_manifesto_required_phrases():
     required = [
         "BeezShield builds guardians, not traders",
         "Autonomous agents should not execute blind",
-        "Sentinel Alpha is a live pre-execution risk decision layer",
+        "Sentinel Alpha is a heuristic pre-execution risk API",
         "Trust Object Model is roadmap only",
         "UCP/AP2 commerce context is roadmap only",
         "Ema-Bee is a future commerce safety gate concept",

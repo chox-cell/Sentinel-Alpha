@@ -179,7 +179,7 @@ These files are listing metadata checked into the repo. They are not a live upti
 - `marketplace-submission.json`
 - `identity-manifest.json`
 
-The identity code default is a local stub, `did:sentinel-alpha:local` (local DID active in the process, not a published DID document). The manifests record an ERC-8004 registration on Base. Agent ID: `45967`. URL: `https://8004scan.io/agents/base/45967`. The project is registered on 8004scan only as far as those manifests and that public page go; confirm the page before relying on it. Confirm that registration still resolves before you rely on it. `marketplace-submission.json` still uses the older tagline "Execution Fidelity Layer" and sets `real_payment_verified` to true. Those fields are listing copy, not what this README claims. Review them before you submit the listing again.
+The identity code default is a local stub, `did:sentinel-alpha:local` (local DID active in the process, not a published DID document). The manifests record an ERC-8004 registration on Base, and the project is registered on 8004scan only as far as that public page goes. Agent ID: `45967`. URL: `https://8004scan.io/agents/base/45967`. Confirm that page before you rely on it. `marketplace-submission.json` uses the tagline "Heuristic pre-execution risk API for bots and agents" and sets `real_payment_verified` to false. Older drafts under `docs/14_distribution/` and `docs/internal/` may still say "execution fidelity" or that a payment was verified.
 
 Intended public URLs, currently down as noted above:
 

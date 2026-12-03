@@ -1,7 +1,7 @@
 {
   "name": "Sentinel Alpha",
-  "tagline": "Execution Fidelity Layer for Bots and Agents",
-  "category": "execution_fidelity_layer",
+  "tagline": "Heuristic pre-execution risk API for bots and agents",
+  "category": "heuristic_risk_api",
   "endpoint": "/contracts/risk-score",
   "payment_method": "x402",
   "network": "eip155:8453",
@@ -33,5 +33,5 @@
   "identity_status": "erc8004_registered",
   "erc8004_agent_id": "45967",
   "erc8004_url": "https://8004scan.io/agents/base/45967",
-  "real_payment_verified": true
+  "real_payment_verified": false
 }
